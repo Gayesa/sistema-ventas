@@ -65,6 +65,19 @@ services:
     # ports:
     #   - "8080:80"
 
+  storefront:
+    build:
+      context: ./storefront
+      dockerfile: Dockerfile
+    container_name: saas-storefront
+    restart: unless-stopped
+    ports:
+      - "4202:80"
+    depends_on:
+      - backend
+    networks:
+      - saas-network
+
 # ── Isolated Internal Bridge Network ──
 networks:
   saas-network:
