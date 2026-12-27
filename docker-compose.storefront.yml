@@ -1,0 +1,24 @@
+# ============================================
+# MERCURIO STOREFRONT — Independent Multi-Tenant Web Container (Hetzner)
+# Deployment: docker compose -f docker-compose.storefront.yml up -d --build
+# ============================================
+
+services:
+  mercurio-storefront:
+    build:
+      context: ./storefront
+      dockerfile: Dockerfile
+    container_name: mercurio-storefront
+    restart: unless-stopped
+    networks:
+      - saas-network
+    # Behind Nginx Proxy Manager (NPM) on saas-network, route client custom domains
+    # and the shared storefront subdomain to http://mercurio-storefront:80.
+    # For standalone local Docker testing, uncomment:
+    # ports:
+    #   - "8081:80"
+
+networks:
+  saas-network:
+    external: true
+    name: saas-network

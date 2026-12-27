@@ -15,8 +15,10 @@ import { ClientesModule } from './clientes/clientes.module';
 import { VentasModule } from './ventas/ventas.module';
 import { HealthModule } from './health/health.module';
 import { UploadModule } from './upload/upload.module';
+import { StorageModule } from './storage/storage.module';
+import { WebStoreModule } from './web-store/web-store.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
-import { join } from 'path';
+import { join, resolve } from 'path';
 
 import { ClsModule } from 'nestjs-cls';
 import * as Joi from 'joi';
@@ -45,6 +47,18 @@ import * as Joi from 'joi';
         PORT: Joi.number().default(3000),
         CORS_ORIGIN: Joi.string().default('http://localhost:4200'),
         NODE_ENV: Joi.string().valid('development', 'production', 'test').default('development'),
+        // Optional Cloudflare R2 / S3 Storage
+        R2_ENDPOINT: Joi.string().allow('').optional(),
+        R2_BUCKET: Joi.string().allow('').optional(),
+        R2_ACCESS_KEY_ID: Joi.string().allow('').optional(),
+        R2_SECRET_ACCESS_KEY: Joi.string().allow('').optional(),
+        R2_PUBLIC_URL: Joi.string().allow('').optional(),
+        // Optional SMTP Email Notifications
+        SMTP_HOST: Joi.string().allow('').optional(),
+        SMTP_PORT: Joi.alternatives().try(Joi.number(), Joi.string().allow('')).optional(),
+        SMTP_USER: Joi.string().allow('').optional(),
+        SMTP_PASS: Joi.string().allow('').optional(),
+        SMTP_FROM: Joi.string().allow('').optional(),
       }),
       validationOptions: {
         abortEarly: true,
@@ -109,12 +123,20 @@ import * as Joi from 'joi';
     ClientesModule,
     VentasModule,
     UploadModule,
+    StorageModule,
+    WebStoreModule,
 
     // ── Servir Archivos Estáticos (Logos, imágenes) ──
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'uploads'),
-      serveRoot: '/api/uploads',
-    }),
+    ServeStaticModule.forRoot(
+      {
+        rootPath: resolve(process.cwd(), 'uploads'),
+        serveRoot: '/api/uploads',
+      },
+      {
+        rootPath: resolve(process.cwd(), 'uploads'),
+        serveRoot: '/uploads',
+      },
+    ),
   ],
   controllers: [AppController],
   providers: [AppService],

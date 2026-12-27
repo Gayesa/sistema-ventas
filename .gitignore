@@ -22,6 +22,7 @@ yarn-error.log*
 
 # Docker & Datos
 postgres_data/
+backend/uploads/
 docker-compose.override.yml
 *.sql
 

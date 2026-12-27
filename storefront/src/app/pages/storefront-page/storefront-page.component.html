@@ -1,0 +1,1206 @@
+<!-- ====================================================================== -->
+<!-- SKELETON LOADER                                                        -->
+<!-- ====================================================================== -->
+<div *ngIf="loading" class="min-h-screen bg-slate-50 animate-pulse">
+  <div class="h-20 bg-white/90 border-b border-slate-200 px-6 flex items-center justify-between max-w-7xl mx-auto">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-slate-200"></div>
+      <div class="w-40 h-5 rounded-lg bg-slate-200"></div>
+    </div>
+    <div class="hidden md:flex items-center gap-7">
+      <div class="w-16 h-4 rounded bg-slate-200"></div>
+      <div class="w-20 h-4 rounded bg-slate-200"></div>
+      <div class="w-20 h-4 rounded bg-slate-200"></div>
+      <div class="w-24 h-9 rounded-xl bg-slate-200"></div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 py-10 space-y-12">
+    <div class="min-h-[62vh] rounded-3xl bg-slate-200"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div *ngFor="let s of [1,2,3,4]" class="bg-white rounded-2xl p-4 border border-slate-100 space-y-3">
+        <div class="aspect-square rounded-xl bg-slate-200"></div>
+        <div class="h-4 w-3/4 rounded bg-slate-200"></div>
+        <div class="h-4 w-1/2 rounded bg-slate-200"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- 404 / MAINTENANCE SCREEN                                               -->
+<!-- ====================================================================== -->
+<div *ngIf="!loading && notFound" class="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+  <div class="bg-white rounded-3xl border border-slate-200 shadow-xl max-w-md w-full p-10 text-center space-y-5">
+    <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+      </svg>
+    </div>
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Sitio no encontrado o en mantenimiento</h1>
+      <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+        {{ errorMessage || 'Esta tienda aún no ha sido publicada o la dirección ingresada no existe.' }}
+      </p>
+    </div>
+    <p class="text-xs text-slate-400 pt-2">Impulsado por Mercurio Ventas</p>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- ACTIVE STOREFRONT (BASICO & AVANZADO)                                  -->
+<!-- ====================================================================== -->
+<div *ngIf="!loading && !notFound && site" class="min-h-screen flex flex-col bg-brandBg text-brandText">
+
+  <!-- 1. PROMO TOP BAR (Exclusivo Plan AVANZADO) -->
+  <div
+    *ngIf="isAvanzado && site.bannerSuperiorTexto"
+    class="px-4 py-2.5 text-center text-xs sm:text-sm font-semibold tracking-wide"
+    style="background-color: var(--color-secundario); color: var(--color-boton-texto);">
+    {{ site.bannerSuperiorTexto }}
+  </div>
+
+  <!-- 2. NAVBAR GLASSMORPHISM -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/60 shadow-[0_1px_12px_rgba(15,23,42,0.04)] text-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#inicio" (click)="scrollToSection('inicio', $event)" class="flex items-center gap-3 min-w-0 group">
+        <img
+          *ngIf="site.logoUrl"
+          [src]="resolveUrl(site.logoUrl)"
+          [alt]="nombreMarca"
+          class="h-10 sm:h-11 w-auto max-w-[165px] object-contain transition-transform duration-300 group-hover:scale-[1.02]">
+        <div
+          *ngIf="!site.logoUrl"
+          class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm"
+          style="background-color: var(--color-primario); color: var(--color-boton-texto);">
+          {{ nombreMarca.charAt(0).toUpperCase() }}
+        </div>
+        <div class="min-w-0">
+          <span class="block font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">{{ nombreMarca }}</span>
+          <span *ngIf="site.infoEmpresa.ciudad" class="hidden sm:block text-[11px] font-medium text-slate-500 truncate">{{ site.infoEmpresa.ciudad }}</span>
+        </div>
+      </a>
+
+      <!-- Dynamic Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700" aria-label="Navegación principal">
+        <a
+          *ngFor="let item of visibleMenuItems"
+          [href]="'#' + item.id"
+          (click)="scrollToSection(item.id, $event)"
+          class="relative py-1.5 hover:text-slate-950 transition-colors cursor-pointer after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-0.5 after:w-0 hover:after:w-full after:transition-all after:duration-200"
+          style="--tw-border-opacity: 1;">
+          <span>{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2.5">
+        <!-- Plan BASICO CTA -->
+        <a
+          *ngIf="!isAvanzado"
+          href="#contacto"
+          (click)="scrollToSection('contacto', $event)"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm btn-brand-primary">
+          <span>Contáctanos</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <!-- Plan AVANZADO Cart -->
+        <button
+          *ngIf="isAvanzado"
+          type="button"
+          (click)="cartDrawerOpen = true"
+          class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm btn-brand-primary"
+          aria-label="Abrir carrito">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+          </svg>
+          <span class="hidden sm:inline">Carrito</span>
+          <span
+            *ngIf="cartService.totalItems() > 0"
+            class="min-w-[22px] h-5 px-1.5 rounded-full text-xs font-extrabold flex items-center justify-center shadow-sm"
+            style="background-color: var(--color-acento); color: var(--color-boton-texto);">
+            {{ cartService.totalItems() }}
+          </span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button
+          type="button"
+          (click)="mobileMenuOpen = !mobileMenuOpen"
+          class="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+          aria-label="Menú">
+          <svg *ngIf="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <svg *ngIf="mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fluid Mobile Drawer Menu -->
+    <div *ngIf="mobileMenuOpen" class="lg:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-md px-6 py-5 space-y-2 text-sm font-semibold text-slate-800">
+      <a
+        *ngFor="let item of visibleMenuItems"
+        [href]="'#' + item.id"
+        (click)="scrollToSection(item.id, $event)"
+        class="block px-3 py-2.5 rounded-xl hover:bg-slate-100 transition-colors">
+        {{ item.label }}
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- ================================================================== -->
+    <!-- 3. HERO CINEMATOGRÁFICO (min-h-[78vh] · FIJO vs CARRUSEL ANIMADO)  -->
+    <!-- ================================================================== -->
+    <section id="inicio" class="relative overflow-hidden">
+
+      <!-- MODE A: IMAGEN DE FONDO FIJA -->
+      <div
+        *ngIf="modoHero === 'IMAGEN_FIJA' && site.disenoWeb?.heroFijo?.imagenUrl"
+        class="relative min-h-[78vh] w-full flex items-center bg-slate-950 overflow-hidden">
+        <img
+          [src]="resolveUrl(site.disenoWeb?.heroFijo?.imagenUrl)"
+          [alt]="site.disenoWeb?.heroFijo?.titulo || nombreMarca"
+          class="absolute inset-0 w-full h-full object-cover">
+        <!-- Configurable overlay + directional cinematic gradient -->
+        <div
+          class="absolute inset-0"
+          [style.background]="'rgba(15, 23, 42, ' + heroFijoOverlayAlpha + ')'"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/50 to-transparent"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 py-20 w-full">
+          <div class="max-w-2xl space-y-6 text-white">
+            <span
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest backdrop-blur-md border border-white/20"
+              style="background-color: color-mix(in srgb, var(--color-primario) 75%, transparent);">
+              <span class="w-2 h-2 rounded-full bg-white"></span>
+              <span>{{ isAvanzado ? 'Tienda Online Oficial' : nombreMarca }}</span>
+            </span>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] drop-shadow-sm">
+              {{ site.disenoWeb?.heroFijo?.titulo || nombreMarca }}
+            </h1>
+            <p *ngIf="site.disenoWeb?.heroFijo?.subtitulo || site.infoEmpresa.slogan" class="text-base sm:text-xl text-white/90 leading-relaxed max-w-xl">
+              {{ site.disenoWeb?.heroFijo?.subtitulo || site.infoEmpresa.slogan }}
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3.5">
+              <a
+                [href]="isSafeLink(site.disenoWeb?.heroFijo?.enlaceBoton) ? site.disenoWeb?.heroFijo?.enlaceBoton : '#contacto'"
+                (click)="onHeroLinkClick(site.disenoWeb?.heroFijo?.enlaceBoton, 'contacto', $event)"
+                [attr.target]="site.disenoWeb?.heroFijo?.enlaceBoton?.startsWith('http') ? '_blank' : null"
+                [attr.rel]="site.disenoWeb?.heroFijo?.enlaceBoton?.startsWith('http') ? 'noopener noreferrer' : null"
+                class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl font-bold text-sm sm:text-base shadow-xl btn-brand-primary">
+                <span>{{ site.disenoWeb?.heroFijo?.textoBoton || 'Explorar ahora' }}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                *ngIf="showCatalogSection"
+                href="#productos"
+                (click)="scrollToSection('productos', $event)"
+                class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl font-bold text-sm sm:text-base bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white transition-all">
+                Ver Catálogo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE B: CARRUSEL ANIMADO (FADE / SLIDE / ZOOM Ken Burns) -->
+      <div
+        *ngIf="modoHero === 'CARRUSEL' && site.carrusel.length > 0"
+        class="relative min-h-[78vh] w-full bg-slate-950 overflow-hidden">
+        <ng-container *ngFor="let slide of site.carrusel; let i = index">
+          <div
+            *ngIf="i === currentSlide"
+            class="absolute inset-0"
+            [ngClass]="{
+              'hero-anim-fade': animacionCarrusel === 'FADE' || animacionCarrusel === 'ZOOM',
+              'hero-anim-slide': animacionCarrusel === 'SLIDE'
+            }">
+            <img
+              [src]="resolveUrl(slide.imagenUrl)"
+              [alt]="slide.titulo || nombreMarca"
+              class="w-full h-full object-cover"
+              [ngClass]="{ 'hero-ken-burns': animacionCarrusel === 'ZOOM' }">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-900/50 to-transparent"></div>
+            <div class="absolute inset-0 flex items-center">
+              <div class="max-w-7xl mx-auto px-6 sm:px-10 py-20 w-full">
+                <div class="max-w-2xl space-y-6 text-white">
+                  <span
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest backdrop-blur-md border border-white/20"
+                    style="background-color: color-mix(in srgb, var(--color-primario) 75%, transparent);">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span>{{ isAvanzado ? 'Colección Disponible' : nombreMarca }}</span>
+                  </span>
+                  <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] drop-shadow-sm">
+                    {{ slide.titulo || nombreMarca }}
+                  </h1>
+                  <p *ngIf="slide.subtitulo" class="text-base sm:text-xl text-white/90 leading-relaxed max-w-xl">
+                    {{ slide.subtitulo }}
+                  </p>
+                  <div *ngIf="slide.textoBoton" class="pt-2">
+                    <a
+                      [href]="isSafeLink(slide.enlaceBoton) ? slide.enlaceBoton : '#productos'"
+                      (click)="onHeroLinkClick(slide.enlaceBoton, 'productos', $event)"
+                      [attr.target]="slide.enlaceBoton && slide.enlaceBoton.startsWith('http') ? '_blank' : null"
+                      [attr.rel]="slide.enlaceBoton && slide.enlaceBoton.startsWith('http') ? 'noopener noreferrer' : null"
+                      class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl font-bold text-sm sm:text-base shadow-xl btn-brand-primary">
+                      <span>{{ slide.textoBoton }}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Carousel Arrows -->
+        <button
+          *ngIf="site.carrusel.length > 1"
+          type="button"
+          (click)="prevSlide()"
+          aria-label="Slide anterior"
+          class="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <button
+          *ngIf="site.carrusel.length > 1"
+          type="button"
+          (click)="nextSlide()"
+          aria-label="Slide siguiente"
+          class="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+
+        <!-- Pill Indicators -->
+        <div *ngIf="site.carrusel.length > 1" class="absolute bottom-7 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-950/35 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/15">
+          <button
+            *ngFor="let s of site.carrusel; let idx = index"
+            type="button"
+            (click)="goToSlide(idx)"
+            [attr.aria-label]="'Ir a diapositiva ' + (idx + 1)"
+            class="h-2 rounded-full transition-all duration-300"
+            [ngClass]="idx === currentSlide ? 'w-8 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'"></button>
+        </div>
+      </div>
+
+      <!-- FALLBACK EDITORIAL HERO (no images uploaded yet) -->
+      <div
+        *ngIf="(modoHero === 'CARRUSEL' && site.carrusel.length === 0) || (modoHero === 'IMAGEN_FIJA' && !site.disenoWeb?.heroFijo?.imagenUrl)"
+        class="min-h-[72vh] flex items-center py-24 px-6 relative overflow-hidden"
+        style="background: linear-gradient(135deg, var(--color-secundario) 0%, var(--color-primario) 100%); color: var(--color-boton-texto);">
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-20 blur-3xl bg-white"></div>
+        <div class="max-w-7xl mx-auto w-full relative z-10">
+          <div class="max-w-3xl space-y-6">
+            <span
+              class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border border-white/25 bg-white/10 backdrop-blur-sm">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--color-acento);"></span>
+              <span>{{ isAvanzado ? 'Tienda Online Oficial' : 'Sitio Corporativo Oficial' }}</span>
+            </span>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+              {{ site.disenoWeb?.heroFijo?.titulo || nombreMarca }}
+            </h1>
+            <p *ngIf="site.disenoWeb?.heroFijo?.subtitulo || site.infoEmpresa.slogan" class="text-base sm:text-xl opacity-90 max-w-2xl leading-relaxed">
+              {{ site.disenoWeb?.heroFijo?.subtitulo || site.infoEmpresa.slogan }}
+            </p>
+            <div class="pt-3 flex flex-wrap gap-3.5">
+              <a
+                *ngIf="showCatalogSection"
+                href="#productos"
+                (click)="scrollToSection('productos', $event)"
+                class="px-7 py-4 rounded-2xl font-bold text-sm sm:text-base shadow-xl bg-white text-slate-900 hover:bg-slate-100 transition-all">
+                Explorar Catálogo →
+              </a>
+              <a
+                href="#contacto"
+                (click)="scrollToSection('contacto', $event)"
+                class="px-7 py-4 rounded-2xl font-bold text-sm sm:text-base border border-white/35 bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all">
+                Contáctanos
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 4. SECCIÓN #NOSOTROS — BENTO GRID EDITORIAL MODERNO                -->
+    <!-- ================================================================== -->
+    <section *ngIf="hasNosotrosSection && isMenuVisible('nosotros')" id="nosotros" class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div appRevealOnScroll class="max-w-2xl mb-12">
+        <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+          Nuestra Esencia
+        </span>
+        <h2 class="font-display text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Conoce {{ nombreMarca }}</h2>
+        <p *ngIf="site.infoEmpresa.slogan" class="text-sm sm:text-base opacity-75 mt-2">{{ site.infoEmpresa.slogan }}</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Bento Primary Feature Card: Quiénes Somos -->
+        <div
+          *ngIf="site.infoEmpresa.quienesSomos"
+          appRevealOnScroll
+          class="rounded-3xl border border-slate-200/80 bg-white text-slate-900 p-8 sm:p-10 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
+          [ngClass]="(site.infoEmpresa.mision || site.infoEmpresa.vision) ? 'lg:col-span-7' : 'lg:col-span-12'">
+          <div class="absolute top-0 left-0 right-0 h-1.5" style="background-color: var(--color-primario);"></div>
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            </div>
+            <h3 class="font-display text-2xl font-extrabold text-slate-900">Quiénes Somos</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">{{ site.infoEmpresa.quienesSomos }}</p>
+          </div>
+        </div>
+
+        <!-- Bento Right Stack: Misión & Visión -->
+        <div
+          *ngIf="site.infoEmpresa.mision || site.infoEmpresa.vision"
+          class="grid grid-cols-1 gap-6"
+          [ngClass]="site.infoEmpresa.quienesSomos ? 'lg:col-span-5' : 'lg:col-span-12 md:grid-cols-2'">
+
+          <div
+            *ngIf="site.infoEmpresa.mision"
+            appRevealOnScroll
+            [revealDelay]="100"
+            class="rounded-3xl border border-slate-200/80 bg-white text-slate-900 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background-color: color-mix(in srgb, var(--color-acento) 14%, transparent); color: var(--color-acento);">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <h3 class="font-display text-xl font-extrabold text-slate-900">Nuestra Misión</h3>
+            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ site.infoEmpresa.mision }}</p>
+          </div>
+
+          <div
+            *ngIf="site.infoEmpresa.vision"
+            appRevealOnScroll
+            [revealDelay]="180"
+            class="rounded-3xl p-7 sm:p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 space-y-3"
+            style="background-color: var(--color-secundario); color: var(--color-boton-texto);">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-white/15">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+            </div>
+            <h3 class="font-display text-xl font-extrabold">Nuestra Visión</h3>
+            <p class="text-sm opacity-90 leading-relaxed whitespace-pre-line">{{ site.infoEmpresa.vision }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 5. SECCIÓN #GALERIA — GRID ADAPTATIVO SIN ESPACIOS VACÍOS          -->
+    <!-- ================================================================== -->
+    <section
+      *ngIf="hasGaleriaSection && isMenuVisible('galeria')"
+      id="galeria"
+      class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/60"
+      style="background-color: color-mix(in srgb, var(--color-secundario) 3%, var(--color-fondo));">
+      <div class="max-w-7xl mx-auto">
+        <div appRevealOnScroll class="text-center max-w-2xl mx-auto mb-12">
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+            Galería Visual
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Nuestros Espacios y Momentos</h2>
+        </div>
+
+        <!-- 1 Photo: Centered Featured Horizontal Card -->
+        <div *ngIf="site.galeria.length === 1" appRevealOnScroll class="max-w-4xl mx-auto">
+          <button
+            type="button"
+            (click)="openLightbox(0)"
+            class="relative block w-full aspect-[16/9] rounded-3xl overflow-hidden shadow-lg group focus:outline-none">
+            <img
+              [src]="resolveUrl(site.galeria[0].imagenUrl)"
+              [alt]="site.galeria[0].titulo || 'Foto destacada'"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent flex items-end p-6 sm:p-8 text-left text-white">
+              <div>
+                <p *ngIf="site.galeria[0].titulo" class="font-display text-xl sm:text-2xl font-bold">{{ site.galeria[0].titulo }}</p>
+                <p *ngIf="site.galeria[0].subtitulo" class="text-xs sm:text-sm text-white/80 mt-1">{{ site.galeria[0].subtitulo }}</p>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- 2 Photos: 2 Centered Columns -->
+        <div *ngIf="site.galeria.length === 2" class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          <button
+            *ngFor="let photo of site.galeria; let idx = index"
+            appRevealOnScroll
+            [revealDelay]="idx * 90"
+            type="button"
+            (click)="openLightbox(idx)"
+            class="relative block w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all group focus:outline-none">
+            <img
+              [src]="resolveUrl(photo.imagenUrl)"
+              [alt]="photo.titulo || 'Foto de galería'"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-85 group-hover:opacity-100 transition-opacity flex items-end justify-between p-5 text-left text-white">
+              <div>
+                <p *ngIf="photo.titulo" class="font-display font-bold text-base">{{ photo.titulo }}</p>
+                <p *ngIf="photo.subtitulo" class="text-xs text-white/80 mt-0.5 line-clamp-2">{{ photo.subtitulo }}</p>
+              </div>
+              <span class="w-9 h-9 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0">⤢</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 3+ Photos: Balanced 3-Column Adaptive Grid -->
+        <div *ngIf="site.galeria.length >= 3" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <button
+            *ngFor="let photo of site.galeria; let idx = index"
+            appRevealOnScroll
+            [revealDelay]="(idx % 3) * 80"
+            type="button"
+            (click)="openLightbox(idx)"
+            class="relative block w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group focus:outline-none">
+            <img
+              [src]="resolveUrl(photo.imagenUrl)"
+              [alt]="photo.titulo || 'Foto de galería'"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity flex items-end justify-between p-5 text-left text-white">
+              <div class="min-w-0 pr-2">
+                <p *ngIf="photo.titulo" class="font-display font-bold text-sm sm:text-base truncate">{{ photo.titulo }}</p>
+                <p *ngIf="photo.subtitulo" class="text-xs text-white/80 mt-0.5 line-clamp-1">{{ photo.subtitulo }}</p>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 text-xs">⤢</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 6. SECCIÓN #PRODUCTOS — TARJETAS E-COMMERCE PREMIUM                -->
+    <!-- ================================================================== -->
+    <section *ngIf="showCatalogSection && isMenuVisible('productos')" id="productos" class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div appRevealOnScroll class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
+        <div>
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+            {{ isAvanzado ? 'Tienda Online' : 'Vitrina Destacada' }}
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Nuestros Productos</h2>
+        </div>
+
+        <!-- Search bar (Plan AVANZADO) -->
+        <div *ngIf="isAvanzado" class="relative w-full md:w-80">
+          <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input
+            type="text"
+            [ngModel]="searchQuery"
+            (ngModelChange)="onSearchInput($event)"
+            placeholder="Buscar productos..."
+            class="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-900 text-sm shadow-sm focus:outline-none focus:ring-2"
+            style="--tw-ring-color: var(--color-primario);">
+        </div>
+      </div>
+
+      <!-- Category Chips (Plan AVANZADO) -->
+      <div *ngIf="isAvanzado && categoriasDisponibles.length > 0" class="flex items-center gap-2.5 overflow-x-auto pb-6">
+        <button
+          type="button"
+          (click)="selectCategoria('')"
+          class="px-4 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition-all whitespace-nowrap shadow-sm"
+          [ngStyle]="selectedCategoriaId === '' ? { 'background-color': 'var(--color-primario)', 'color': 'var(--color-boton-texto)', 'border-color': 'var(--color-primario)' } : {}">
+          Todas
+        </button>
+        <button
+          *ngFor="let cat of categoriasDisponibles"
+          type="button"
+          (click)="selectCategoria(cat.id)"
+          class="px-4 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-300 transition-all whitespace-nowrap shadow-sm"
+          [ngStyle]="selectedCategoriaId === cat.id ? { 'background-color': 'var(--color-primario)', 'color': 'var(--color-boton-texto)', 'border-color': 'var(--color-primario)' } : {}">
+          {{ cat.nombre }}
+        </button>
+      </div>
+
+      <!-- Products Loading -->
+      <div *ngIf="loadingProductos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div *ngFor="let s of [1,2,3,4]" class="rounded-2xl border border-slate-200 p-4 space-y-3 animate-pulse bg-white">
+          <div class="aspect-square rounded-xl bg-slate-200"></div>
+          <div class="h-4 w-3/4 bg-slate-200 rounded"></div>
+          <div class="h-4 w-1/3 bg-slate-200 rounded"></div>
+        </div>
+      </div>
+
+      <!-- Empty Products -->
+      <div *ngIf="!loadingProductos && productos.length === 0" class="rounded-3xl border border-dashed border-slate-300 p-14 text-center bg-white/60">
+        <p class="text-sm font-medium text-slate-500">No se encontraron productos disponibles con el filtro actual.</p>
+      </div>
+
+      <!-- Products Grid -->
+      <div *ngIf="!loadingProductos && productos.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <article
+          *ngFor="let prod of productos; let idx = index"
+          appRevealOnScroll
+          [revealDelay]="(idx % 4) * 60"
+          class="rounded-2xl border border-slate-200/80 bg-white text-slate-900 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col group">
+          <!-- Image Container -->
+          <div
+            (click)="openProductoDetail(prod)"
+            class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer">
+            <img
+              *ngIf="prod.fotos.length > 0"
+              [src]="resolveUrl(prod.fotos[0])"
+              [alt]="prod.nombre"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div *ngIf="prod.fotos.length === 0" class="w-full h-full flex items-center justify-center text-slate-300">
+              <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+
+            <!-- Floating Category Badge -->
+            <span *ngIf="prod.categoria" class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-white/90 backdrop-blur-sm text-slate-800 shadow-sm">
+              {{ prod.categoria.nombre }}
+            </span>
+
+            <!-- Stock Badges (Plan AVANZADO) -->
+            <span
+              *ngIf="isAvanzado && prod.stockDisponible <= 0"
+              class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white shadow-sm">
+              Agotado
+            </span>
+            <span
+              *ngIf="isAvanzado && prod.stockDisponible > 0 && prod.stockDisponible <= 5"
+              class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm">
+              Últimas {{ prod.stockDisponible }}
+            </span>
+          </div>
+
+          <!-- Content -->
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h3
+                (click)="openProductoDetail(prod)"
+                class="font-display font-bold text-base text-slate-900 line-clamp-2 leading-snug cursor-pointer hover:underline">
+                {{ prod.nombre }}
+              </h3>
+              <p *ngIf="prod.descripcion" class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
+                {{ prod.descripcion }}
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="flex items-baseline gap-2">
+                <span class="font-display text-xl font-extrabold" style="color: var(--color-primario);">
+                  {{ prod.precio | currency:'COP':'symbol':'1.0-0' }}
+                </span>
+                <span *ngIf="prod.precioOriginal" class="text-xs text-slate-400 line-through">
+                  {{ prod.precioOriginal | currency:'COP':'symbol':'1.0-0' }}
+                </span>
+              </div>
+
+              <!-- Plan BASICO Action -->
+              <a
+                *ngIf="!isAvanzado && whatsappDigits"
+                [href]="buildProductWhatsAppUrl(prod)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm btn-brand-accent shadow-sm">
+                <span>Consultar por WhatsApp</span>
+              </a>
+
+              <!-- Plan AVANZADO Actions -->
+              <div *ngIf="isAvanzado" class="flex items-center gap-2">
+                <button
+                  type="button"
+                  (click)="addToCart(prod, 1)"
+                  [disabled]="prod.stockDisponible <= 0"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl font-bold text-xs sm:text-sm btn-brand-primary shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  <span>{{ prod.stockDisponible > 0 ? 'Agregar al carrito' : 'Agotado' }}</span>
+                </button>
+                <button
+                  type="button"
+                  (click)="openProductoDetail(prod)"
+                  title="Ver detalles"
+                  class="p-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Load More -->
+      <div *ngIf="!loadingProductos && productosPage < productosTotalPages" class="mt-12 text-center">
+        <button
+          type="button"
+          (click)="loadMoreProductos()"
+          [disabled]="loadingMoreProductos"
+          class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl border border-slate-200 bg-white text-slate-800 font-bold text-sm shadow-sm hover:shadow transition-all disabled:opacity-50">
+          <span *ngIf="loadingMoreProductos" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+          <span>{{ loadingMoreProductos ? 'Cargando...' : 'Cargar más productos' }}</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 7. SECCIONES #UBICACION Y #CONTACTO (2 COLUMNAS EQUILIBRADAS)      -->
+    <!-- ================================================================== -->
+    <section
+      id="ubicacion"
+      class="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/70"
+      style="background-color: color-mix(in srgb, var(--color-secundario) 4%, var(--color-fondo));">
+      <div class="max-w-7xl mx-auto">
+        <div appRevealOnScroll class="text-center max-w-2xl mx-auto mb-14">
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+            Ubicación y Contacto
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold mt-3 tracking-tight">Estamos cerca de ti</h2>
+          <p class="text-sm sm:text-base opacity-75 mt-2">Visítanos en nuestra sede o envíanos un mensaje directo.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- Left Column: Location, Contact Details & Map -->
+          <div appRevealOnScroll class="lg:col-span-6 space-y-6">
+            <div class="rounded-3xl border border-slate-200/80 bg-white text-slate-900 p-7 sm:p-8 shadow-sm space-y-6">
+              <div class="space-y-4">
+                <div *ngIf="site.infoEmpresa.direccion || site.infoEmpresa.ciudad" class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dirección</p>
+                    <p class="text-sm font-bold text-slate-800 mt-0.5">
+                      {{ site.infoEmpresa.direccion }}<span *ngIf="site.infoEmpresa.direccion && site.infoEmpresa.ciudad">, </span>{{ site.infoEmpresa.ciudad }}
+                    </p>
+                  </div>
+                </div>
+
+                <div *ngIf="site.infoEmpresa.horarios" class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Horarios de Atención</p>
+                    <p class="text-sm font-semibold text-slate-700 mt-0.5 whitespace-pre-line">{{ site.infoEmpresa.horarios }}</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div *ngIf="site.infoEmpresa.telefono" class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    </div>
+                    <div>
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Teléfono</p>
+                      <p class="text-sm font-bold text-slate-800 mt-0.5">{{ site.infoEmpresa.telefono }}</p>
+                    </div>
+                  </div>
+
+                  <div *ngIf="site.infoEmpresa.emailContacto" class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: color-mix(in srgb, var(--color-primario) 12%, transparent); color: var(--color-primario);">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Email</p>
+                      <a [href]="'mailto:' + site.infoEmpresa.emailContacto" class="text-sm font-bold text-slate-800 hover:underline break-all mt-0.5 block">{{ site.infoEmpresa.emailContacto }}</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Directions Button + Socials -->
+              <div class="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <a
+                  *ngIf="googleMapsDirectionsUrl"
+                  [href]="googleMapsDirectionsUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm btn-brand-primary">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                  <span>Cómo llegar en Google Maps</span>
+                </a>
+
+                <div *ngIf="hasRedesSociales" class="flex flex-wrap gap-2">
+                  <a *ngIf="site.infoEmpresa.redesSociales?.instagram" [href]="site.infoEmpresa.redesSociales?.instagram" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">Instagram</a>
+                  <a *ngIf="site.infoEmpresa.redesSociales?.facebook" [href]="site.infoEmpresa.redesSociales?.facebook" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">Facebook</a>
+                  <a *ngIf="site.infoEmpresa.redesSociales?.tiktok" [href]="site.infoEmpresa.redesSociales?.tiktok" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">TikTok</a>
+                  <a *ngIf="site.infoEmpresa.redesSociales?.youtube" [href]="site.infoEmpresa.redesSociales?.youtube" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700">YouTube</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Embedded Map (Validated HTTPS) -->
+            <div *ngIf="safeMapUrl" class="rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm h-[280px] bg-slate-200">
+              <iframe
+                [src]="safeMapUrl"
+                class="w-full h-full"
+                style="border: 0;"
+                allowfullscreen
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Mapa de ubicación">
+              </iframe>
+            </div>
+          </div>
+
+          <!-- Right Column: #contacto Form "Envíanos un mensaje" -->
+          <div id="contacto" appRevealOnScroll [revealDelay]="100" class="lg:col-span-6">
+            <div class="rounded-3xl border border-slate-200/80 bg-white text-slate-900 p-7 sm:p-9 shadow-sm">
+              <ng-container *ngIf="!contactSent">
+                <div class="mb-6">
+                  <h3 class="font-display text-2xl font-extrabold text-slate-900">Envíanos un mensaje</h3>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">¿Tienes dudas o deseas una cotización? Escríbenos y te responderemos muy pronto.</p>
+                </div>
+
+                <div *ngIf="contactError" class="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                  {{ contactError }}
+                </div>
+
+                <form (ngSubmit)="submitContactForm()" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nombre completo *</label>
+                      <input type="text" name="contactNombre" required [(ngModel)]="contactForm.nombre" placeholder="Tu nombre" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Teléfono / WhatsApp</label>
+                      <input type="tel" name="contactTelefono" [(ngModel)]="contactForm.telefono" placeholder="300 123 4567" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Correo electrónico</label>
+                      <input type="email" name="contactEmail" [(ngModel)]="contactForm.email" placeholder="tu@correo.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Asunto</label>
+                      <input type="text" name="contactAsunto" [(ngModel)]="contactForm.asunto" placeholder="Ej: Cotización / Consulta de producto" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mensaje *</label>
+                      <textarea rows="4" name="contactMensaje" required [(ngModel)]="contactForm.mensaje" placeholder="Cuéntanos en qué podemos ayudarte..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);"></textarea>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    [disabled]="sendingContact"
+                    class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm shadow-md btn-brand-primary disabled:opacity-60">
+                    <span *ngIf="sendingContact" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span>{{ sendingContact ? 'Enviando mensaje...' : 'Enviar Mensaje' }}</span>
+                  </button>
+                </form>
+              </ng-container>
+
+              <!-- Success state -->
+              <div *ngIf="contactSent" class="py-10 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h3 class="font-display text-2xl font-extrabold text-slate-900">¡Mensaje enviado con éxito!</h3>
+                <p class="text-sm text-slate-500 max-w-sm mx-auto">Gracias por escribirnos. Nuestro equipo revisará tu consulta y se pondrá en contacto contigo muy pronto.</p>
+                <button type="button" (click)="resetContactForm()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                  Enviar otro mensaje
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================================================================== -->
+  <!-- 8. FOOTER CORPORATIVO MODERNO                                      -->
+  <!-- ================================================================== -->
+  <footer class="pt-16 pb-10 px-4 sm:px-6 lg:px-8" style="background-color: var(--color-secundario); color: var(--color-boton-texto);">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- Brand Column -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <img *ngIf="site.logoUrl" [src]="resolveUrl(site.logoUrl)" [alt]="nombreMarca" class="h-10 w-auto max-w-[150px] object-contain bg-white/95 rounded-lg p-1">
+            <div *ngIf="!site.logoUrl" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-lg" style="background-color: var(--color-primario);">
+              {{ nombreMarca.charAt(0).toUpperCase() }}
+            </div>
+            <span class="font-display text-xl font-extrabold tracking-tight">{{ nombreMarca }}</span>
+          </div>
+          <p *ngIf="site.infoEmpresa.slogan" class="text-sm opacity-80 max-w-sm leading-relaxed">{{ site.infoEmpresa.slogan }}</p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="md:col-span-3 space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-widest opacity-60">Navegación</h4>
+          <ul class="space-y-2 text-sm">
+            <li *ngFor="let item of visibleMenuItems">
+              <a [href]="'#' + item.id" (click)="scrollToSection(item.id, $event)" class="opacity-80 hover:opacity-100 transition-opacity">{{ item.label }}</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Contact & Social -->
+        <div class="md:col-span-4 space-y-3 text-sm">
+          <h4 class="text-xs font-extrabold uppercase tracking-widest opacity-60">Contacto</h4>
+          <p *ngIf="site.infoEmpresa.direccion" class="opacity-85">{{ site.infoEmpresa.direccion }}<span *ngIf="site.infoEmpresa.ciudad">, {{ site.infoEmpresa.ciudad }}</span></p>
+          <p *ngIf="site.infoEmpresa.telefono" class="opacity-85">Tel: {{ site.infoEmpresa.telefono }}</p>
+          <p *ngIf="site.infoEmpresa.emailContacto" class="opacity-85">{{ site.infoEmpresa.emailContacto }}</p>
+          <div *ngIf="hasRedesSociales" class="flex flex-wrap gap-2 pt-2">
+            <a *ngIf="site.infoEmpresa.redesSociales?.instagram" [href]="site.infoEmpresa.redesSociales?.instagram" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Instagram</a>
+            <a *ngIf="site.infoEmpresa.redesSociales?.facebook" [href]="site.infoEmpresa.redesSociales?.facebook" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Facebook</a>
+            <a *ngIf="site.infoEmpresa.redesSociales?.tiktok" [href]="site.infoEmpresa.redesSociales?.tiktok" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">TikTok</a>
+            <a *ngIf="site.infoEmpresa.redesSociales?.youtube" [href]="site.infoEmpresa.redesSociales?.youtube" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">YouTube</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs opacity-75">
+        <p>© {{ currentYear }} {{ nombreMarca }}. Todos los derechos reservados.</p>
+        <p>Tecnología Web &amp; E-Commerce por Mercurio</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP BUTTON -->
+  <a
+    *ngIf="whatsappDigits"
+    [href]="buildGeneralWhatsAppUrl()"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chatear por WhatsApp"
+    class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-2xl flex items-center justify-center transition-transform hover:scale-105">
+    <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+      <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.453.797 3.094 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.312.609-.391.813-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.266.625.891 2.172.969 2.328.078.156.125.344.031.547-.094.203-.156.344-.313.531-.156.188-.328.422-.469.563-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.781-.922.984-1.234.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.75-.172 1.453z"/>
+    </svg>
+  </a>
+
+  <!-- ================================================================== -->
+  <!-- LIGHTBOX MODAL (GALERÍA)                                           -->
+  <!-- ================================================================== -->
+  <div *ngIf="activeLightboxItem" (click)="closeLightbox()" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <button type="button" (click)="closeLightbox()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">✕</button>
+    <button *ngIf="site.galeria.length > 1" type="button" (click)="$event.stopPropagation(); prevLightbox()" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">‹</button>
+    <div (click)="$event.stopPropagation()" class="max-w-4xl w-full flex flex-col items-center gap-3">
+      <img [src]="resolveUrl(activeLightboxItem.imagenUrl)" [alt]="activeLightboxItem.titulo || 'Foto ampliada'" class="max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain">
+      <div *ngIf="activeLightboxItem.titulo || activeLightboxItem.subtitulo" class="text-center text-white">
+        <p *ngIf="activeLightboxItem.titulo" class="font-display font-bold text-base">{{ activeLightboxItem.titulo }}</p>
+        <p *ngIf="activeLightboxItem.subtitulo" class="text-xs text-white/75 mt-0.5">{{ activeLightboxItem.subtitulo }}</p>
+      </div>
+    </div>
+    <button *ngIf="site.galeria.length > 1" type="button" (click)="$event.stopPropagation(); nextLightbox()" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">›</button>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- PRODUCT DETAIL MODAL                                               -->
+  <!-- ================================================================== -->
+  <div *ngIf="selectedProducto" (click)="closeProductoDetail()" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div (click)="$event.stopPropagation()" class="bg-white text-slate-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden my-6">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="bg-slate-50 p-5 flex flex-col justify-between gap-3">
+          <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center">
+            <img
+              *ngIf="selectedProducto.fotos.length > 0"
+              [src]="resolveUrl(selectedProducto.fotos[selectedProductoFotoIndex] || selectedProducto.fotos[0])"
+              [alt]="selectedProducto.nombre"
+              class="w-full h-full object-cover">
+            <span *ngIf="selectedProducto.fotos.length === 0" class="text-slate-300 text-sm">Sin imagen</span>
+          </div>
+          <div *ngIf="selectedProducto.fotos.length > 1" class="flex gap-2 overflow-x-auto pb-1">
+            <button
+              *ngFor="let foto of selectedProducto.fotos; let i = index"
+              type="button"
+              (click)="selectedProductoFotoIndex = i"
+              class="w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0"
+              [ngStyle]="i === selectedProductoFotoIndex ? { 'border-color': 'var(--color-primario)' } : { 'border-color': 'transparent' }">
+              <img [src]="resolveUrl(foto)" alt="Miniatura" class="w-full h-full object-cover">
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span *ngIf="selectedProducto.categoria" class="text-xs font-bold uppercase tracking-wider" style="color: var(--color-primario);">
+                  {{ selectedProducto.categoria.nombre }}
+                </span>
+                <h3 class="font-display text-xl font-extrabold text-slate-900 mt-0.5">{{ selectedProducto.nombre }}</h3>
+              </div>
+              <button type="button" (click)="closeProductoDetail()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+            </div>
+
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-display text-2xl font-extrabold" style="color: var(--color-primario);">
+                {{ selectedProducto.precio | currency:'COP':'symbol':'1.0-0' }}
+              </span>
+              <span *ngIf="selectedProducto.precioOriginal" class="text-sm text-slate-400 line-through">
+                {{ selectedProducto.precioOriginal | currency:'COP':'symbol':'1.0-0' }}
+              </span>
+            </div>
+
+            <p *ngIf="isAvanzado" class="text-xs font-semibold" [ngClass]="selectedProducto.stockDisponible > 0 ? 'text-emerald-600' : 'text-red-600'">
+              {{ selectedProducto.stockDisponible > 0 ? selectedProducto.stockDisponible + ' disponible(s)' : 'Agotado actualmente' }}
+            </p>
+
+            <p *ngIf="selectedProducto.descripcion" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+              {{ selectedProducto.descripcion }}
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-slate-100">
+            <ng-container *ngIf="isAvanzado">
+              <div *ngIf="selectedProducto.stockDisponible > 0" class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-slate-500">Cantidad</span>
+                <div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden">
+                  <button type="button" (click)="selectedProductoCantidad = selectedProductoCantidad > 1 ? selectedProductoCantidad - 1 : 1" class="px-3 py-1.5 hover:bg-slate-100 font-bold">−</button>
+                  <span class="px-4 py-1.5 text-sm font-bold">{{ selectedProductoCantidad }}</span>
+                  <button type="button" (click)="selectedProductoCantidad = selectedProductoCantidad < selectedProducto.stockDisponible ? selectedProductoCantidad + 1 : selectedProducto.stockDisponible" class="px-3 py-1.5 hover:bg-slate-100 font-bold">+</button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                (click)="addToCart(selectedProducto, selectedProductoCantidad); closeProductoDetail()"
+                [disabled]="selectedProducto.stockDisponible <= 0"
+                class="w-full py-3.5 rounded-xl font-bold text-sm btn-brand-primary disabled:opacity-45">
+                {{ selectedProducto.stockDisponible > 0 ? 'Agregar al carrito' : 'Sin stock' }}
+              </button>
+            </ng-container>
+
+            <a
+              *ngIf="!isAvanzado && whatsappDigits"
+              [href]="buildProductWhatsAppUrl(selectedProducto)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center py-3.5 rounded-xl font-bold text-sm btn-brand-accent">
+              Consultar por WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- CART DRAWER (EXCLUSIVO PLAN AVANZADO)                              -->
+  <!-- ================================================================== -->
+  <div *ngIf="cartDrawerOpen && isAvanzado" class="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-sm" (click)="cartDrawerOpen = false">
+    <div (click)="$event.stopPropagation()" class="w-full max-w-md bg-white text-slate-900 h-full shadow-2xl flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-extrabold">Tu Carrito</h3>
+          <p class="text-xs text-slate-500">{{ cartService.totalItems() }} artículo(s)</p>
+        </div>
+        <button type="button" (click)="cartDrawerOpen = false" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div *ngIf="cartService.faltaParaEnvioGratis() !== null && cartService.items().length > 0" class="px-6 py-2.5 text-xs font-semibold text-center border-b border-slate-100" style="background-color: color-mix(in srgb, var(--color-acento) 12%, white); color: var(--color-secundario);">
+        <span *ngIf="cartService.faltaParaEnvioGratis()! > 0">
+          ¡Te faltan <strong>{{ cartService.faltaParaEnvioGratis() | currency:'COP':'symbol':'1.0-0' }}</strong> para obtener envío gratis!
+        </span>
+        <span *ngIf="cartService.faltaParaEnvioGratis() === 0" class="text-emerald-700">
+          🎉 ¡Felicidades! Tu pedido califica para envío gratis.
+        </span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-4">
+        <div *ngIf="cartService.items().length === 0" class="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+          </div>
+          <p class="font-bold text-slate-800">Tu carrito está vacío</p>
+          <p class="text-xs text-slate-500">Explora nuestro catálogo y agrega tus productos favoritos.</p>
+        </div>
+
+        <div *ngFor="let item of cartService.items()" class="flex gap-3.5 p-3 rounded-2xl border border-slate-200 bg-slate-50/50">
+          <div class="w-16 h-16 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
+            <img *ngIf="item.foto" [src]="item.foto" [alt]="item.nombre" class="w-full h-full object-cover">
+            <span *ngIf="!item.foto" class="text-[10px] text-slate-400">Sin foto</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-sm font-bold text-slate-900 truncate">{{ item.nombre }}</p>
+              <button type="button" (click)="cartService.remove(item.productoId)" class="text-slate-400 hover:text-red-600 text-xs">Eliminar</button>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <span class="text-sm font-extrabold" style="color: var(--color-primario);">
+                {{ (item.precio * item.cantidad) | currency:'COP':'symbol':'1.0-0' }}
+              </span>
+              <div class="inline-flex items-center border border-slate-200 rounded-lg bg-white">
+                <button type="button" (click)="cartService.decrement(item.productoId)" class="px-2.5 py-0.5 text-sm font-bold hover:bg-slate-100">−</button>
+                <span class="px-2.5 text-xs font-bold">{{ item.cantidad }}</span>
+                <button type="button" (click)="incrementCartItem(item.productoId)" class="px-2.5 py-0.5 text-sm font-bold hover:bg-slate-100">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="cartService.items().length > 0" class="p-6 border-t border-slate-200 bg-slate-50 space-y-4">
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span class="font-semibold">{{ cartService.subtotal() | currency:'COP':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Envío estimado</span>
+            <span class="font-semibold" [ngClass]="{ 'text-emerald-600': cartService.costoEnvio() === 0 }">
+              {{ cartService.costoEnvio() === 0 ? 'Gratis' : (cartService.costoEnvio() | currency:'COP':'symbol':'1.0-0') }}
+            </span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+            <span>Total</span>
+            <span>{{ cartService.total() | currency:'COP':'symbol':'1.0-0' }}</span>
+          </div>
+        </div>
+
+        <button type="button" (click)="openCheckout()" class="w-full py-3.5 rounded-xl font-bold text-sm shadow-md btn-brand-primary">
+          Finalizar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- CHECKOUT & ORDER CONFIRMATION MODAL (EXCLUSIVO PLAN AVANZADO)      -->
+  <!-- ================================================================== -->
+  <div *ngIf="checkoutModalOpen && isAvanzado" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden my-6">
+      <ng-container *ngIf="!confirmedOrder">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-lg font-extrabold">Finalizar Pedido</h3>
+            <p class="text-xs text-slate-500">Completa tus datos para coordinar la entrega</p>
+          </div>
+          <button type="button" (click)="closeCheckout()" [disabled]="submittingOrder" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500">✕</button>
+        </div>
+
+        <form (ngSubmit)="submitOrder()" class="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+          <div *ngIf="checkoutError" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+            {{ checkoutError }}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nombre Completo *</label>
+              <input type="text" name="clienteNombre" required [(ngModel)]="checkoutForm.clienteNombre" placeholder="Ej: María Fernanda Gómez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+              <input type="tel" name="clienteTelefono" required [(ngModel)]="checkoutForm.clienteTelefono" placeholder="Ej: 3001234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ciudad</label>
+              <input type="text" name="ciudadEntrega" [(ngModel)]="checkoutForm.ciudadEntrega" placeholder="Ej: Bogotá" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Dirección de Entrega *</label>
+              <input type="text" name="direccionEntrega" required [(ngModel)]="checkoutForm.direccionEntrega" placeholder="Calle, carrera, número, apto / barrio" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Documento (Opcional)</label>
+              <input type="text" name="clienteDocumento" [(ngModel)]="checkoutForm.clienteDocumento" placeholder="Cédula o NIT" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Email (Opcional)</label>
+              <input type="email" name="clienteEmail" [(ngModel)]="checkoutForm.clienteEmail" placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Notas de entrega (Opcional)</label>
+              <textarea rows="2" name="notasCliente" [(ngModel)]="checkoutForm.notasCliente" placeholder="Instrucciones para el mensajero, portería, horario..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2" style="--tw-ring-color: var(--color-primario);"></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <label class="block text-xs font-bold uppercase text-slate-600">Método de Pago *</label>
+            <div class="space-y-2">
+              <label
+                *ngFor="let pm of availablePaymentMethods"
+                class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all"
+                [ngClass]="checkoutForm.metodoPago === pm.value ? 'border-slate-900 bg-slate-50' : 'border-slate-200 hover:border-slate-300'">
+                <input type="radio" name="metodoPago" [value]="pm.value" [(ngModel)]="checkoutForm.metodoPago" class="mt-1">
+                <div>
+                  <p class="text-sm font-bold text-slate-900">{{ pm.label }}</p>
+                  <p class="text-xs text-slate-500">{{ pm.description }}</p>
+                </div>
+              </label>
+            </div>
+
+            <div *ngIf="checkoutForm.metodoPago === 'TRANSFERENCIA' && site.configEcommerce?.datosTransferencia" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 whitespace-pre-line">
+              <p class="font-bold mb-1">Datos para Transferencia:</p>
+              {{ site.configEcommerce?.datosTransferencia }}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span>Productos ({{ cartService.totalItems() }})</span>
+              <span>{{ cartService.subtotal() | currency:'COP':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Envío</span>
+              <span>{{ cartService.costoEnvio() === 0 ? 'Gratis' : (cartService.costoEnvio() | currency:'COP':'symbol':'1.0-0') }}</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+              <span>Total a Pagar</span>
+              <span>{{ cartService.total() | currency:'COP':'symbol':'1.0-0' }}</span>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="button" (click)="closeCheckout()" [disabled]="submittingOrder" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+              Volver
+            </button>
+            <button type="submit" [disabled]="submittingOrder" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm shadow-md btn-brand-primary disabled:opacity-60">
+              <span *ngIf="submittingOrder" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+              <span>{{ submittingOrder ? 'Procesando pedido...' : 'Confirmar Pedido' }}</span>
+            </button>
+          </div>
+        </form>
+      </ng-container>
+
+      <div *ngIf="confirmedOrder" class="p-8 text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">¡Pedido Registrado con Éxito!</span>
+          <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-1">{{ confirmedOrder.numeroPedido }}</h3>
+          <p class="text-sm text-slate-500 mt-1">Hemos recibido tu pedido y pronto nos pondremos en contacto contigo.</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-left text-sm space-y-2">
+          <div *ngFor="let det of confirmedOrder.detalles" class="flex justify-between text-xs text-slate-700">
+            <span>{{ det.cantidad }}× {{ det.nombreProducto }}</span>
+            <span class="font-semibold">{{ det.subtotal | currency:'COP':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between text-xs text-slate-500">
+            <span>Envío</span>
+            <span>{{ confirmedOrder.costoEnvio | currency:'COP':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-slate-900">
+            <span>Total Confirmado</span>
+            <span>{{ confirmedOrder.total | currency:'COP':'symbol':'1.0-0' }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+          <a
+            *ngIf="whatsappDigits"
+            [href]="buildOrderWhatsAppUrl(confirmedOrder)"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">
+            <span>Enviar comprobante por WhatsApp</span>
+          </a>
+          <button type="button" (click)="closeCheckout()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm">
+            Seguir navegando
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div *ngIf="toastMessage" class="fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-semibold flex items-center gap-2.5" [ngClass]="toastType === 'success' ? 'bg-slate-900' : 'bg-red-600'">
+    <span>{{ toastMessage }}</span>
+  </div>
+</div>

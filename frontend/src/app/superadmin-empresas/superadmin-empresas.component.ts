@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { ExportService } from '../services/export.service';
+import { PlanWeb, WebAdminService } from '../services/web-admin.service';
 import { environment } from '../../environments/environment';
 
 export interface Empresa {
@@ -20,6 +21,8 @@ export interface Empresa {
   direccion?: string;
   correo?: string;
   logo?: string;
+  planWeb?: PlanWeb;
+  updatingPlanWeb?: boolean;
 }
 
 @Component({
@@ -72,6 +75,7 @@ export interface Empresa {
                   <option value="vencida">Vencida</option>
                 </select>
               </th>
+              <th class="p-4 font-medium">Plan Web</th>
               <th class="p-4 font-medium text-right">Acciones</th>
             </tr>
           </thead>
@@ -89,6 +93,25 @@ export interface Empresa {
               <td class="p-4">
                 <span *ngIf="emp.is_active" class="bg-green-100 text-green-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-green-200">Activa</span>
                 <span *ngIf="!emp.is_active" class="bg-red-100 text-red-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-red-200">Vencida</span>
+              </td>
+              <td class="p-4">
+                <div class="flex items-center gap-1.5">
+                  <select
+                    [ngModel]="emp.planWeb || 'BASICO'"
+                    (ngModelChange)="cambiarPlanWeb(emp, $event)"
+                    [disabled]="!!emp.updatingPlanWeb"
+                    class="text-xs font-semibold rounded-lg border px-2 py-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50"
+                    [ngClass]="{
+                      'bg-slate-100 text-slate-600 border-slate-200': (emp.planWeb || 'BASICO') === 'NINGUNO',
+                      'bg-blue-50 text-blue-700 border-blue-200': (emp.planWeb || 'BASICO') === 'BASICO',
+                      'bg-emerald-50 text-emerald-700 border-emerald-200': emp.planWeb === 'AVANZADO'
+                    }">
+                    <option value="NINGUNO">Ninguno</option>
+                    <option value="BASICO">Básico</option>
+                    <option value="AVANZADO">Avanzado</option>
+                  </select>
+                  <span *ngIf="emp.updatingPlanWeb" class="inline-block w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                </div>
               </td>
               <td class="p-4 text-right">
                 <div class="flex justify-end gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
@@ -111,7 +134,7 @@ export interface Empresa {
               </td>
             </tr>
             <tr *ngIf="paginatedEmpresas.length === 0">
-              <td colspan="5" class="p-8 text-center text-textSecondary">
+              <td colspan="7" class="p-8 text-center text-textSecondary">
                 No se encontraron empresas registradas.
               </td>
             </tr>
@@ -509,7 +532,7 @@ export class SuperadminEmpresasComponent implements OnInit {
   
   private readonly API_URL = `${environment.apiUrl}/super-admin`;
 
-  constructor(private fb: FormBuilder, private http: HttpClient, private cdr: ChangeDetectorRef, private exportService: ExportService) {
+  constructor(private fb: FormBuilder, private http: HttpClient, private cdr: ChangeDetectorRef, private exportService: ExportService, private webAdminService: WebAdminService) {
     this.empresaForm = this.fb.group({
       nombreEmpresa: ['', Validators.required],
       documentoEmpresa: ['', Validators.required],
@@ -537,11 +560,57 @@ export class SuperadminEmpresasComponent implements OnInit {
     this.http.get<Empresa[]>(`${this.API_URL}/empresas`).subscribe({
       next: (data) => {
         this.actualizarEstado(data);
+        this.cargarPlanesWeb();
       },
       error: (err) => {
         console.error('Error cargando empresas:', err);
         this.mostrarError('No se pudieron cargar las empresas.');
       }
+    });
+  }
+
+  cargarPlanesWeb() {
+    this.webAdminService.getPlanesEmpresas().subscribe({
+      next: (planes) => {
+        const planMap = new Map<string, PlanWeb>();
+        for (const p of planes) {
+          planMap.set(p.empresaId, p.planWeb);
+        }
+        this.empresasList = this.empresasList.map((emp) => ({
+          ...emp,
+          planWeb: emp.id ? (planMap.get(emp.id) ?? 'BASICO') : 'BASICO',
+        }));
+        this.filterEmpresas();
+      },
+      error: () => {
+        // Non-blocking: defaults to BASICO visually if web_configuraciones table is not yet seeded
+      },
+    });
+  }
+
+  cambiarPlanWeb(emp: Empresa, nuevoPlan: PlanWeb) {
+    if (!emp.id) return;
+    const planAnterior: PlanWeb = emp.planWeb || 'BASICO';
+    if (planAnterior === nuevoPlan) return;
+
+    emp.planWeb = nuevoPlan;
+    emp.updatingPlanWeb = true;
+    this.cdr.detectChanges();
+
+    this.webAdminService.updatePlanEmpresa(emp.id, nuevoPlan).subscribe({
+      next: (config) => {
+        emp.planWeb = config.planWeb;
+        emp.updatingPlanWeb = false;
+        this.mostrarExito(`Plan Web de "${emp.nombre}" actualizado a ${config.planWeb}.`);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        emp.planWeb = planAnterior;
+        emp.updatingPlanWeb = false;
+        const msg = err?.error?.message || 'No se pudo actualizar el Plan Web.';
+        this.mostrarError(Array.isArray(msg) ? msg[0] : msg);
+        this.cdr.detectChanges();
+      },
     });
   }
 

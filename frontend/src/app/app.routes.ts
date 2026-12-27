@@ -20,6 +20,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardAdminComponent },
       { path: 'mi-empresa', component: MiEmpresaComponent },
+      { path: 'mi-pagina-web', loadComponent: () => import('./mi-pagina-web/mi-pagina-web.component').then(m => m.MiPaginaWebComponent) },
       { path: 'ingreso', component: IngresoMercanciaComponent },
       { path: 'historial-compras', loadComponent: () => import('./historial-compras/historial-compras.component').then(m => m.HistorialComprasComponent) },
       { path: 'historial-ventas', loadComponent: () => import('./historial-ventas/historial-ventas.component').then(m => m.HistorialVentasComponent) },

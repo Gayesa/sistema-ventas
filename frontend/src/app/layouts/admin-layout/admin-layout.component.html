@@ -30,6 +30,10 @@
         <svg class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
         <span *ngIf="!isSidebarCollapsed">Mi Empresa</span>
       </a>
+      <a *ngIf="isAdminTienda" routerLink="/admin/mi-pagina-web" routerLinkActive="active-nav-link" class="flex items-center px-3 py-2.5 rounded-xl text-textSecondary hover:bg-slate-50 hover:text-textMain font-medium group transition-colors">
+        <svg class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+        <span *ngIf="!isSidebarCollapsed">Mi Página Web</span>
+      </a>
       <a *ngIf="isAdminTienda" routerLink="/admin/productos" routerLinkActive="active-nav-link" class="flex items-center px-3 py-2.5 rounded-xl text-textSecondary hover:bg-slate-50 hover:text-textMain font-medium group transition-colors">
         <svg class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
         <span *ngIf="!isSidebarCollapsed">Productos</span>

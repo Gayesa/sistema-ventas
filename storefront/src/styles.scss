@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primario: #2563eb;
+  --color-secundario: #0f172a;
+  --color-acento: #10b981;
+  --color-fondo: #ffffff;
+  --color-texto: #1e293b;
+  --color-boton-texto: #ffffff;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply antialiased overflow-x-hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.btn-brand-primary {
+  background-color: var(--color-primario);
+  color: var(--color-boton-texto);
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-brand-primary:hover:not(:disabled) {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+}
+
+.btn-brand-accent {
+  background-color: var(--color-acento);
+  color: var(--color-boton-texto);
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-brand-accent:hover:not(:disabled) {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+}
+
+/* Reveal on Scroll Animation */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Hero Carousel Animations */
+@keyframes kenBurnsZoom {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+.hero-ken-burns {
+  animation: kenBurnsZoom 8s ease-out forwards;
+}
+
+@keyframes heroFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.hero-anim-fade {
+  animation: heroFadeIn 0.7s ease-out forwards;
+}
+
+@keyframes heroSlideIn {
+  0% {
+    opacity: 0.25;
+    transform: translateX(4%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hero-anim-slide {
+  animation: heroSlideIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

@@ -51,6 +51,18 @@ export class Producto {
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
 
+  @Column({ name: 'mostrar_en_web', type: 'boolean', default: false })
+  mostrarEnWeb: boolean;
+
+  @Column({ name: 'precio_web', type: 'decimal', precision: 12, scale: 2, nullable: true })
+  precioWeb: number | null;
+
+  @Column({ name: 'descripcion_web', type: 'text', nullable: true })
+  descripcionWeb: string | null;
+
+  @Column({ name: 'imagenes_web', type: 'jsonb', default: () => "'[]'" })
+  imagenesWeb: string[];
+
   @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
   created_at: Date;
 
