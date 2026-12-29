@@ -1,0 +1,117 @@
+:host { display: block; }
+
+.hero-panel {
+  position: relative;
+  width: 60%;
+  height: 100vh;
+  min-height: 680px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem 6rem 2.5rem 3.5rem;
+  color: #fff;
+  background:
+    linear-gradient(to right, rgba(2, 10, 24, 0.94) 0%, rgba(2, 10, 24, 0.72) 45%, rgba(2, 10, 24, 0.12) 100%),
+    url('/assets/images/mercurio-login-bg.jpg') center/cover no-repeat #020a18;
+  overflow: hidden;
+}
+
+.brand-header { display: flex; align-items: center; gap: 20px; }
+.aiquantyx-logo { display: flex; align-items: center; gap: 8px; }
+.ai-monogram { height: 46px; width: auto; flex-shrink: 0; }
+.quantyx-wordmark { display: flex; flex-direction: column; justify-content: space-between; height: 46px; }
+.quantyx-main { font-family: 'Montserrat', 'Inter', sans-serif; font-size: 26px; font-weight: 800; color: #ffffff; line-height: 1; letter-spacing: 0.04em; }
+.quantyx-sub { font-family: 'Montserrat', 'Inter', sans-serif; font-size: 11px; font-weight: 500; color: #9ae600; line-height: 1; letter-spacing: 0.42em; text-transform: uppercase; margin-left: 2px; }
+.brand-divider { width: 1px; height: 38px; background: rgba(255, 255, 255, 0.35); }
+.brand-tagline { display: flex; flex-direction: column; font-size: 13.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.9); }
+
+.mercurio-wordmark {
+  background: linear-gradient(90deg, #4d9e19, #167a1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-ring {
+  background: linear-gradient(135deg, #00d2ff, #38bdf8 35%, #9be12c);
+  box-shadow: 0 0 22px rgba(0, 210, 255, 0.45), 0 0 12px rgba(155, 225, 44, 0.2);
+}
+
+.brand-ring-inner {
+  background: radial-gradient(circle at 30% 25%, #0b2547, #030e20 75%);
+  box-shadow: inset 0 0 16px rgba(0, 210, 255, 0.25);
+}
+
+.brand-ribbon {
+  display: inline-flex;
+  padding: 6px 28px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #a3e635, #84cc16);
+  color: #030c1d;
+  font: 700 1.15rem/1.15 inherit;
+  transform: skewX(-10deg);
+  box-shadow: 0 4px 16px rgba(155, 225, 44, 0.32);
+
+  span { display: inline-block; transform: skewX(10deg); }
+}
+
+.feature-pill {
+  background: linear-gradient(90deg, rgba(4, 18, 38, 0.8) 40%, rgba(0, 210, 255, 0.28));
+  border: 1px solid rgba(0, 210, 255, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.feature-circle {
+  background: linear-gradient(135deg, #b5f536, #00d2ff);
+  box-shadow: 0 0 12px rgba(0, 210, 255, 0.32);
+}
+
+.feature-circle-core {
+  background: #041226;
+  box-shadow: inset 0 0 10px rgba(0, 210, 255, 0.2);
+  svg { filter: drop-shadow(0 0 4px rgba(181, 245, 54, 0.5)); }
+}
+
+.trust-bar {
+  background: rgba(3, 15, 34, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 210, 255, 0.35);
+  box-shadow: 0 0 18px rgba(0, 210, 255, 0.15), 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+.secure-pill {
+  background: linear-gradient(90deg, #e0effe, #eff6ff);
+  box-shadow: 0 3px 10px rgba(12, 45, 87, 0.06);
+}
+
+.login-input {
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  &:focus { outline: none; background: #fff; border-color: #1d70b8; box-shadow: 0 0 0 3.5px rgba(29, 112, 184, 0.14); }
+}
+
+.login-cta {
+  background: linear-gradient(90deg, #84cc16, #22a021);
+  box-shadow: 0 6px 18px rgba(34, 160, 33, 0.3);
+  transition: transform 0.18s, filter 0.18s, box-shadow 0.18s;
+  &:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 10px 24px rgba(34, 160, 33, 0.38); }
+  &:active:not(:disabled) { transform: none; filter: brightness(0.98); }
+  &:disabled { opacity: 0.62; cursor: not-allowed; box-shadow: none; }
+}
+
+.mobile-banner { display: none; }
+
+@media (max-width: 991.98px) {
+  .login-shell { flex-direction: column; }
+  .hero-panel { display: none; }
+  .mobile-banner {
+    display: flex;
+    width: 100%;
+    padding: 1.15rem 1.5rem;
+    background: linear-gradient(90deg, rgba(2, 10, 24, 0.94), rgba(2, 10, 24, 0.72)), url('/assets/images/mercurio-login-bg.jpg') center/cover no-repeat;
+    border-bottom: 3px solid #9be12c;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .form-panel { width: 100%; min-height: calc(100vh - 74px); padding: 2rem 1.25rem; }
+}

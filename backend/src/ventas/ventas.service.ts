@@ -46,7 +46,7 @@ export class VentasService {
       nuevaVenta.empresa_id = empresaId;
       nuevaVenta.numero_ticket = data.ticket || `TKT-${Date.now()}`;
       nuevaVenta.metodo_pago = data.metodo_pago;
-      nuevaVenta.total = Number(data.total);
+      nuevaVenta.total = 0;
       nuevaVenta.vendedor = data.vendedor || 'Vendedor';
       nuevaVenta.pagos_detalle = data.pagos_detalle || null;
       nuevaVenta.cliente_id = data.cliente_id || null;
@@ -54,7 +54,10 @@ export class VentasService {
       nuevaVenta.estado = 'COMPLETADA';
       nuevaVenta.detalles = [];
 
-      // 2. Procesar detalles con lógica FEFO
+      let subtotalGeneral = 0;
+      let impuestoTotal = 0;
+
+      // 2. Procesar detalles con lógica FEFO y cálculo dinámico de IVA por producto
       for (const item of data.detalles) {
         const cantidadRequerida = Number(item.cantidad);
         const precioUnitario = Number(item.precio_unitario);
@@ -63,12 +66,14 @@ export class VentasService {
           throw new BadRequestException('La cantidad vendida debe ser mayor a cero.');
         }
 
+        const subtotalItem = cantidadRequerida * precioUnitario;
+
         const detalle = new DetalleVenta();
         detalle.nombre_producto = item.nombre;
         detalle.cantidad = cantidadRequerida;
         detalle.precio_unitario = precioUnitario;
         detalle.precio_venta = precioUnitario;
-        detalle.subtotal = cantidadRequerida * precioUnitario;
+        detalle.subtotal = subtotalItem;
 
         // Identificar Producto y Variante (bloqueo pesimista sin outer joins)
         let producto: Producto | null = null;
@@ -106,6 +111,14 @@ export class VentasService {
         if (producto) {
           detalle.producto_id = producto.id;
         }
+
+        // Cálculo dinámico de IVA según configuración individual del producto
+        const ivaItem =
+          producto && producto.aplicaIva
+            ? subtotalItem * (Number(producto.porcentajeIva || 0) / 100)
+            : 0;
+        subtotalGeneral += subtotalItem;
+        impuestoTotal += ivaItem;
 
         // LÓGICA FEFO (First Expired, First Out)
         if (producto && producto.controla_lotes) {
@@ -176,10 +189,23 @@ export class VentasService {
         nuevaVenta.detalles.push(detalle);
       }
 
+      impuestoTotal = Math.round(impuestoTotal * 100) / 100;
+      const descuentoSaldoFavor = Math.max(0, Number(data.descuento_saldo_favor || 0));
+      nuevaVenta.total = Math.max(
+        0,
+        Math.round((subtotalGeneral + impuestoTotal - descuentoSaldoFavor) * 100) / 100,
+      );
+
       await queryRunner.manager.save(nuevaVenta);
       await queryRunner.commitTransaction();
 
-      return { message: 'Venta registrada con éxito', venta: nuevaVenta };
+      return {
+        message: 'Venta registrada con éxito',
+        venta: nuevaVenta,
+        subtotal: Math.round(subtotalGeneral * 100) / 100,
+        impuestoTotal,
+        total: nuevaVenta.total,
+      };
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw new BadRequestException(`Error al procesar la venta: ${error.message}`);

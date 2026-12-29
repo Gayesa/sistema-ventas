@@ -35,8 +35,23 @@ export class ReportesService {
     return this.http.get<any[]>(`${this.API_URL}/superadmin/top-productos`);
   }
 
-  getSuperAdminFinanzasGlobales(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.API_URL}/superadmin/finanzas-globales`);
+  getSuperAdminFinanzasGlobales(periodo?: string): Observable<any[]> {
+    const query = periodo ? `?periodo=${encodeURIComponent(periodo)}` : '';
+    return this.http.get<any[]>(`${this.API_URL}/superadmin/finanzas-globales${query}`);
+  }
+
+  getAdminFlujoFinanciero(
+    periodo: 'dias' | 'semana' | 'mes' | 'trimestre' | 'semestre' | 'anio' = 'mes',
+  ): Observable<{
+    periodo: string;
+    labels: string[];
+    ingresos: number[];
+    gastos: number[];
+    ganancias: number[];
+  }> {
+    return this.http.get<any>(
+      `${this.API_URL}/admin/flujo-financiero?periodo=${encodeURIComponent(periodo)}`,
+    );
   }
 
   getAlertasVencimientos(dias: number = 7): Observable<any[]> {

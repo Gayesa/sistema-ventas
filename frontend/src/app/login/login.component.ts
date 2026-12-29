@@ -8,6 +8,7 @@ import { AuthService } from '../services/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent {
   email: string = '';
@@ -15,6 +16,18 @@ export class LoginComponent {
   error: string = '';
 
   loading: boolean = false;
+  showPassword: boolean = false;
+  infoMessage: string = '';
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
+
+  mostrarAyudaContrasena(event: Event): void {
+    event.preventDefault();
+    this.infoMessage =
+      'Para restablecer tu contraseña, comunícate con el administrador de tu empresa o con soporte AIQUANTYX.';
+  }
 
   constructor(
     private authService: AuthService,

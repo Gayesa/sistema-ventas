@@ -21,6 +21,8 @@ export interface Producto {
   foto_url?: string;
   is_active: boolean;
   controla_lotes?: boolean;
+  aplicaIva?: boolean;
+  porcentajeIva?: number;
   lotes?: any[];
   fecha_registro?: Date;
 }
@@ -296,12 +298,30 @@ export interface Producto {
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <h4 class="text-sm font-bold text-primary uppercase tracking-wider border-b border-slate-100 pb-2">Precios e Inventario</h4>
                     
-                    <div class="mb-4">
-                      <label class="block text-sm font-medium text-textMain mb-1">Proveedor Principal (Opcional)</label>
-                      <select formControlName="proveedor_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary text-sm">
-                        <option value="">Seleccione Proveedor...</option>
-                        <option *ngFor="let prov of proveedores" [value]="prov.id">{{ prov.razon_social }}</option>
-                      </select>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end mb-4">
+                      <div class="md:col-span-6">
+                        <label class="block text-sm font-medium text-textMain mb-1">Proveedor Principal (Opcional)</label>
+                        <select formControlName="proveedor_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary text-sm">
+                          <option value="">Seleccione Proveedor...</option>
+                          <option *ngFor="let prov of proveedores" [value]="prov.id">{{ prov.razon_social }}</option>
+                        </select>
+                      </div>
+                      <div class="md:col-span-3">
+                        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 cursor-pointer h-[38px]">
+                          <span class="text-sm font-medium text-textMain">Lleva IVA</span>
+                          <div class="relative inline-flex items-center">
+                            <input formControlName="aplicaIva" type="checkbox" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                          </div>
+                        </label>
+                      </div>
+                      <div class="md:col-span-3">
+                        <label class="block text-sm font-medium text-textMain mb-1">IVA (%)</label>
+                        <input formControlName="porcentajeIva" type="number" min="0" max="100" step="0.5" placeholder="19"
+                               [class.border-red-500]="isInvalid('porcentajeIva')"
+                               class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-primary text-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                        <p *ngIf="isInvalid('porcentajeIva')" class="text-red-500 text-xs mt-1">Valor entre 0 y 100.</p>
+                      </div>
                     </div>
                     
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -527,7 +547,9 @@ export class ProductosComponent implements OnInit {
       subcategoria_id: [{value: '', disabled: true}, Validators.required],
       is_active: [true],
       proveedor_id: [''],
-      controla_lotes: [false]
+      controla_lotes: [false],
+      aplicaIva: [false],
+      porcentajeIva: [{ value: 0, disabled: true }, [Validators.min(0), Validators.max(100)]]
     });
   }
 
@@ -540,6 +562,23 @@ export class ProductosComponent implements OnInit {
     // Escuchar cambios de precios para rentabilidad
     this.productoForm.get('precio_compra')?.valueChanges.subscribe(() => this.cdr.detectChanges());
     this.productoForm.get('precio_venta')?.valueChanges.subscribe(() => this.cdr.detectChanges());
+
+    // Comportamiento reactivo para Lleva IVA / IVA (%)
+    this.productoForm.get('aplicaIva')?.valueChanges.subscribe((aplica: boolean) => {
+      const pctCtrl = this.productoForm.get('porcentajeIva');
+      if (!pctCtrl) return;
+      if (aplica) {
+        pctCtrl.enable({ emitEvent: false });
+        const actual = Number(pctCtrl.value ?? 0);
+        if (!actual || actual <= 0) {
+          pctCtrl.setValue(19, { emitEvent: false });
+        }
+      } else {
+        pctCtrl.setValue(0, { emitEvent: false });
+        pctCtrl.disable({ emitEvent: false });
+      }
+      this.cdr.detectChanges();
+    });
   }
 
   get rentabilidad() {
@@ -624,6 +663,8 @@ export class ProductosComponent implements OnInit {
             foto_url: p.imagen_url,
             is_active: p.is_active,
             controla_lotes: p.controla_lotes || false,
+            aplicaIva: Boolean(p.aplicaIva),
+            porcentajeIva: Boolean(p.aplicaIva) ? Number(p.porcentajeIva ?? 0) : 0,
             lotes: p.lotes || [],
             fecha_registro: p.created_at,
             rentabilidad_mensaje: variante ? variante.rentabilidad_mensaje : null
@@ -700,8 +741,11 @@ export class ProductosComponent implements OnInit {
       precio_venta: 0, 
       stock_minimo: 10,
       unidad_medida: 'Unidad',
-      controla_lotes: false
-    });
+      controla_lotes: false,
+      aplicaIva: false,
+      porcentajeIva: 0
+    }, { emitEvent: false });
+    this.productoForm.get('porcentajeIva')?.disable({ emitEvent: false });
     this.imagePreview = null;
     this.subcategoriasActivas = [];
     this.productoForm.get('subcategoria_id')?.disable();
@@ -725,6 +769,9 @@ export class ProductosComponent implements OnInit {
     // El stock ahora es editable en modo edición
     this.productoForm.get('stock')?.enable();
     
+    const aplicaIva = Boolean(prod.aplicaIva);
+    const porcentajeIva = aplicaIva ? Number(prod.porcentajeIva ?? 0) : 0;
+
     this.productoForm.patchValue({
       codigo: prod.codigo,
       nombre: prod.nombre,
@@ -736,8 +783,17 @@ export class ProductosComponent implements OnInit {
       categoria_padre_id: prod.categoria_padre_id,
       proveedor_id: prod.proveedor_id || '',
       is_active: prod.is_active,
-      controla_lotes: (prod as any).controla_lotes || false
-    });
+      controla_lotes: (prod as any).controla_lotes || false,
+      aplicaIva,
+      porcentajeIva
+    }, { emitEvent: false });
+
+    const pctCtrl = this.productoForm.get('porcentajeIva');
+    if (aplicaIva) {
+      pctCtrl?.enable({ emitEvent: false });
+    } else {
+      pctCtrl?.disable({ emitEvent: false });
+    }
     
     // Cargar subcategorias
     this.onCategoriaChange();
@@ -816,9 +872,13 @@ export class ProductosComponent implements OnInit {
     }
 
     const rawValue = this.productoForm.getRawValue();
+    const aplicaIva = Boolean(rawValue.aplicaIva);
+    const porcentajeIva = aplicaIva ? Number(rawValue.porcentajeIva ?? 0) : 0;
 
     const body = {
       ...rawValue,
+      aplicaIva,
+      porcentajeIva,
       foto_url: this.imagePreview,
       rentabilidad_mensaje
     };

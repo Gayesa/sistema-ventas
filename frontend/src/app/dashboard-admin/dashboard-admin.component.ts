@@ -195,18 +195,35 @@ import { ChangeDetectorRef } from '@angular/core';
         
         <!-- Bar Chart: Ingresos vs Gastos vs Ganancias -->
         <div [class.lg:col-span-3]="!isSuperAdmin" [class.lg:col-span-2]="isSuperAdmin" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col">
-          <div class="flex justify-between items-center mb-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
             <div>
               <h3 class="text-lg font-bold text-slate-800">Flujo Financiero</h3>
-              <p class="text-sm text-slate-500">{{ isSuperAdmin ? 'Comparativa por Empresa (Ingresos, Gastos, Ganancias)' : 'Ingresos vs Gastos vs Ganancias (Últimos 7 meses)' }}</p>
+              <p class="text-sm text-slate-500">{{ isSuperAdmin ? 'Comparativa por Empresa · ' + periodoFlujoLabel : 'Ingresos vs Gastos vs Ganancias (' + periodoFlujoLabel + ')' }}</p>
             </div>
-            <select class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block px-3 py-2">
-              <option>Últimos 7 meses</option>
-              <option>Este Año</option>
-            </select>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <div class="hidden md:inline-flex bg-slate-100 p-1 rounded-xl gap-0.5">
+                <button
+                  *ngFor="let opt of periodosFlujo"
+                  type="button"
+                  (click)="cambiarPeriodoFlujo(opt.value)"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all"
+                  [ngClass]="periodoFlujo === opt.value ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'">
+                  {{ opt.label }}
+                </button>
+              </div>
+              <select
+                [(ngModel)]="periodoFlujo"
+                (ngModelChange)="cambiarPeriodoFlujo($event)"
+                class="md:hidden w-full bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block px-3 py-2">
+                <option *ngFor="let opt of periodosFlujo" [value]="opt.value">{{ opt.label }}</option>
+              </select>
+            </div>
           </div>
           <div class="flex-grow relative h-72 w-full">
-             <canvas baseChart
+            <div *ngIf="cargandoFlujo" class="absolute inset-0 z-10 bg-white/70 backdrop-blur-[1px] flex items-center justify-center rounded-xl">
+              <div class="w-7 h-7 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            </div>
+            <canvas baseChart
               [datasets]="barChartData"
               [labels]="barChartLabels"
               [options]="barChartOptions"
@@ -399,21 +416,59 @@ export class DashboardAdminComponent implements OnInit {
   nextPage() { if (this.currentPage < this.totalPages) this.currentPage++; }
   
   // --- CHART CONFIGURATION (V2 SYNTAX) ---
-  
+
+  periodoFlujo: 'dias' | 'semana' | 'mes' | 'trimestre' | 'semestre' | 'anio' = 'mes';
+  cargandoFlujo = false;
+  readonly periodosFlujo: Array<{
+    value: 'dias' | 'semana' | 'mes' | 'trimestre' | 'semestre' | 'anio';
+    label: string;
+    subtitle: string;
+  }> = [
+    { value: 'dias', label: 'Días', subtitle: 'Últimos 7 días' },
+    { value: 'semana', label: 'Semana', subtitle: 'Últimas 4 semanas' },
+    { value: 'mes', label: 'Mes', subtitle: 'Últimos 12 meses' },
+    { value: 'trimestre', label: 'Trimestre', subtitle: 'Últimos 4 trimestres' },
+    { value: 'semestre', label: 'Semestre', subtitle: 'Últimos 2 semestres' },
+    { value: 'anio', label: 'Año', subtitle: 'Últimos 5 años' },
+  ];
+
+  get periodoFlujoLabel(): string {
+    return (
+      this.periodosFlujo.find((p) => p.value === this.periodoFlujo)?.subtitle ||
+      'Últimos 12 meses'
+    );
+  }
+
   // Flujo Financiero Chart (Bar)
   public barChartOptions: any = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: { position: 'top' }
-    }
+      legend: { position: 'top' },
+      tooltip: {
+        callbacks: {
+          label: (ctx: any) => {
+            const val = Number(ctx.parsed?.y ?? 0);
+            return `${ctx.dataset.label}: $${val.toLocaleString('es-CO', { maximumFractionDigits: 0 })}`;
+          },
+        },
+      },
+    },
+    scales: {
+      y: {
+        ticks: {
+          callback: (value: any) =>
+            '$' + Number(value).toLocaleString('es-CO', { maximumFractionDigits: 0 }),
+        },
+      },
+    },
   };
 
-  public barChartLabels: string[] = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'];
+  public barChartLabels: string[] = [];
   public barChartData: any[] = [
-    { data: [45000, 52000, 48000, 61000, 59000, 65000, 72000], label: 'Ingresos', backgroundColor: '#10b981' },
-    { data: [18000, 20000, 19000, 22000, 21000, 24000, 26000], label: 'Gastos', backgroundColor: '#f43f5e' },
-    { data: [27000, 32000, 29000, 39000, 38000, 41000, 46000], label: 'Ganancias', backgroundColor: '#6366f1' }
+    { data: [], label: 'Ingresos', backgroundColor: '#10b981', borderRadius: 6 },
+    { data: [], label: 'Gastos', backgroundColor: '#f43f5e', borderRadius: 6 },
+    { data: [], label: 'Ganancias', backgroundColor: '#6366f1', borderRadius: 6 }
   ];
 
   // Artículos por Empresa Chart (Doughnut)
@@ -474,20 +529,7 @@ export class DashboardAdminComponent implements OnInit {
         error: (err) => console.error('Error fetching top products', err)
       });
 
-      this.reportesService.getSuperAdminFinanzasGlobales().subscribe({
-        next: (data) => {
-          if (data && data.length > 0) {
-            this.barChartLabels = data.map(d => d.nombre);
-            this.barChartData = [
-              { data: data.map(d => d.total_ventas), label: 'Ingresos', backgroundColor: '#10b981' },
-              { data: data.map(d => d.inversion_compras), label: 'Gastos', backgroundColor: '#f43f5e' },
-              { data: data.map(d => d.ganancia_bruta), label: 'Ganancias', backgroundColor: '#6366f1' }
-            ];
-            this.cdr.detectChanges();
-          }
-        },
-        error: (err) => console.error('Error fetching global finances', err)
-      });
+      this.cargarFlujoFinanciero();
     } else {
       this.reportesService.getAdminDashboardStats().subscribe({
         next: (data) => {
@@ -498,6 +540,8 @@ export class DashboardAdminComponent implements OnInit {
         },
         error: (err) => console.error('Error fetching dashboard stats admin', err)
       });
+
+      this.cargarFlujoFinanciero();
 
       this.reportesService.getTopProductos().subscribe({
         next: (data) => {
@@ -519,6 +563,68 @@ export class DashboardAdminComponent implements OnInit {
 
       this.cargarProductosAgotandose();
     }
+  }
+
+  cambiarPeriodoFlujo(
+    periodo: 'dias' | 'semana' | 'mes' | 'trimestre' | 'semestre' | 'anio',
+  ) {
+    this.periodoFlujo = periodo;
+    this.cargarFlujoFinanciero();
+  }
+
+  cargarFlujoFinanciero() {
+    this.cargandoFlujo = true;
+    this.cdr.detectChanges();
+
+    if (this.isSuperAdmin) {
+      this.reportesService.getSuperAdminFinanzasGlobales(this.periodoFlujo).subscribe({
+        next: (data) => {
+          this.cargandoFlujo = false;
+          if (data && data.length > 0) {
+            this.barChartLabels = data.map((d) => d.nombre);
+            this.barChartData = [
+              { data: data.map((d) => d.total_ventas), label: 'Ingresos', backgroundColor: '#10b981', borderRadius: 6 },
+              { data: data.map((d) => d.inversion_compras), label: 'Gastos', backgroundColor: '#f43f5e', borderRadius: 6 },
+              { data: data.map((d) => d.ganancia_bruta), label: 'Ganancias', backgroundColor: '#6366f1', borderRadius: 6 },
+            ];
+          } else {
+            this.barChartLabels = [];
+            this.barChartData = [
+              { data: [], label: 'Ingresos', backgroundColor: '#10b981', borderRadius: 6 },
+              { data: [], label: 'Gastos', backgroundColor: '#f43f5e', borderRadius: 6 },
+              { data: [], label: 'Ganancias', backgroundColor: '#6366f1', borderRadius: 6 },
+            ];
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.cargandoFlujo = false;
+          console.error('Error fetching global finances', err);
+          this.cdr.detectChanges();
+        },
+      });
+      return;
+    }
+
+    this.reportesService.getAdminFlujoFinanciero(this.periodoFlujo).subscribe({
+      next: (res) => {
+        this.cargandoFlujo = false;
+        if (res) {
+          this.barChartLabels = res.labels || [];
+          this.barChartData = [
+            { data: res.ingresos || [], label: 'Ingresos', backgroundColor: '#10b981', borderRadius: 6 },
+            { data: res.gastos || [], label: 'Gastos', backgroundColor: '#f43f5e', borderRadius: 6 },
+            { data: res.ganancias || [], label: 'Ganancias', backgroundColor: '#6366f1', borderRadius: 6 },
+          ];
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cargandoFlujo = false;
+        console.error('Error fetching flujo financiero admin', err);
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   cargarProductosAgotandose() {

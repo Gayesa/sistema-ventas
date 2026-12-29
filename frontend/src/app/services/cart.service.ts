@@ -2,12 +2,15 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 
 export interface ProductoCarrito {
+  producto_id?: string;
   sku: string;
   nombre: string;
   precio: number;
   cantidad: number;
   variante_id?: string;
   stock?: number;
+  aplicaIva?: boolean;
+  porcentajeIva?: number;
 }
 
 @Injectable({
@@ -118,8 +121,15 @@ export class CartService {
     return this.carrito.getValue().reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
   }
 
-  calcularImpuestos(tasa: number = 0.10): number {
-    return this.calcularSubtotal() * tasa;
+  calcularIvaItem(item: ProductoCarrito): number {
+    if (!item.aplicaIva) return 0;
+    const porcentaje = Number(item.porcentajeIva ?? 0);
+    if (porcentaje <= 0) return 0;
+    return (item.precio * item.cantidad) * (porcentaje / 100);
+  }
+
+  calcularImpuestos(): number {
+    return this.carrito.getValue().reduce((acc, item) => acc + this.calcularIvaItem(item), 0);
   }
 
   contarArticulos(): number {

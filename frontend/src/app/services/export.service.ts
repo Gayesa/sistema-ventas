@@ -1490,7 +1490,7 @@ ${listaProds}
             <span>$ ${subtotal.toLocaleString('es-CO')}</span>
           </div>
           <div style="display: flex; justify-content: space-between;">
-            <span>IMPUESTOS (10% IVA):</span>
+            <span>IMPUESTOS (IVA):</span>
             <span>$ ${iva.toLocaleString('es-CO')}</span>
           </div>
         </div>

@@ -16,6 +16,8 @@ interface ProductoCatalogo {
   stock: number;
   imagen?: string;
   categoria_id?: string;
+  aplicaIva: boolean;
+  porcentajeIva: number;
 }
 
 interface Categoria {
@@ -204,7 +206,9 @@ export class VentasComponent implements OnInit, OnDestroy {
               precio_venta: variante ? Number(variante.precio_venta) : 0,
               stock: variante ? Number(variante.stock_actual) : 0,
               imagen: p.imagen_url,
-              categoria_id: p.categoria?.parent_id || p.categoria?.id || ''
+              categoria_id: p.categoria?.parent_id || p.categoria?.id || '',
+              aplicaIva: Boolean(p.aplicaIva),
+              porcentajeIva: Boolean(p.aplicaIva) ? Number(p.porcentajeIva ?? 0) : 0
             };
           });
         this.filtrarProductos();
@@ -244,11 +248,14 @@ export class VentasComponent implements OnInit, OnDestroy {
 
   agregar(producto: ProductoCatalogo) {
     this.cartService.agregarProducto({
+      producto_id: producto.id,
       sku: producto.sku,
       nombre: producto.nombre,
       precio: producto.precio_venta,
       variante_id: producto.variante_id,
-      stock: producto.stock
+      stock: producto.stock,
+      aplicaIva: producto.aplicaIva,
+      porcentajeIva: producto.porcentajeIva
     });
   }
 

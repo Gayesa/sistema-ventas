@@ -15,7 +15,17 @@ export class AdminLayoutComponent implements OnInit {
   companyName: string = 'Mi Empresa S.A.';
   companyLogo: string = ''; // Can be updated with input file preview
   isSidebarCollapsed = false;
+  isTercerosMenuOpen = false;
   userRole: string = 'SUPER_ADMIN'; // Default for demo
+
+  get isTercerosActive(): boolean {
+    const url = this.router.url || '';
+    return (
+      url.startsWith('/admin/clientes') ||
+      url.startsWith('/admin/vendedores') ||
+      url.startsWith('/admin/proveedores')
+    );
+  }
 
   get isSuperAdmin(): boolean {
     const r = (this.userRole || '').trim().toUpperCase();
@@ -48,10 +58,23 @@ export class AdminLayoutComponent implements OnInit {
       this.companyName = 'MERCURIO';
       this.companyLogo = '/assets/images/logo-mercurio.png';
     }
+
+    if (this.isTercerosActive) {
+      this.isTercerosMenuOpen = true;
+    }
   }
 
   toggleSidebar() {
     this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
+  toggleTercerosMenu() {
+    if (this.isSidebarCollapsed) {
+      this.isSidebarCollapsed = false;
+      this.isTercerosMenuOpen = true;
+      return;
+    }
+    this.isTercerosMenuOpen = !this.isTercerosMenuOpen;
   }
 
   checkRefresh(event: Event, path: string) {

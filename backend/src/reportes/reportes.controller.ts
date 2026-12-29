@@ -48,8 +48,8 @@ export class ReportesController {
 
   @Get('superadmin/finanzas-globales')
   @Roles('SUPER_ADMIN')
-  obtenerFinanzasGlobales() {
-    return this.reportesService.obtenerFinanzasGlobales();
+  obtenerFinanzasGlobales(@Query('periodo') periodo?: string) {
+    return this.reportesService.obtenerFinanzasGlobales(periodo);
   }
 
   @Get('superadmin/dashboard-stats')
@@ -77,9 +77,21 @@ export class ReportesController {
   }
 
   @Get('admin/dashboard-stats')
-  @Roles('ADMIN_TIENDA')
+  @Roles('ADMIN_TIENDA', 'ADMIN')
   obtenerDashboardStatsAdmin(@Request() req) {
     return this.reportesService.obtenerDashboardStatsAdmin(req.user.empresa_id);
+  }
+
+  @Get('admin/flujo-financiero')
+  @Roles('ADMIN_TIENDA', 'ADMIN')
+  obtenerFlujoFinancieroAdmin(
+    @Request() req,
+    @Query('periodo') periodo?: string,
+  ) {
+    return this.reportesService.obtenerFlujoFinancieroAdmin(
+      req.user.empresa_id,
+      periodo,
+    );
   }
 
   @Get('alertas/vencimientos')

@@ -1,5 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { ProductosService } from './productos.service';
+import { CreateProductoDto } from './dto/create-producto.dto';
+import { UpdateProductoDto } from './dto/update-producto.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -11,7 +24,8 @@ export class ProductosController {
 
   @Post()
   @Roles('ADMIN_TIENDA', 'ADMIN') // Adjust roles as needed
-  create(@Body() data: any) {
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: false }))
+  create(@Body() data: CreateProductoDto) {
     return this.productosService.create(data);
   }
 
@@ -35,7 +49,8 @@ export class ProductosController {
 
   @Patch(':id')
   @Roles('ADMIN_TIENDA', 'ADMIN')
-  update(@Param('id') id: string, @Body() data: any) {
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: false }))
+  update(@Param('id') id: string, @Body() data: UpdateProductoDto) {
     return this.productosService.update(id, data);
   }
 

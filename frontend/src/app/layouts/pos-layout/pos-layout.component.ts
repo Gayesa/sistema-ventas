@@ -555,6 +555,7 @@ export class PosLayoutComponent implements OnInit {
     let detalles: any[] = [];
     this.cartService.carrito$.subscribe(items => {
       detalles = items.map(i => ({
+        producto_id: i.producto_id || null,
         variante_id: i.variante_id || null,
         nombre: i.nombre,
         cantidad: i.cantidad,
@@ -598,6 +599,9 @@ export class PosLayoutComponent implements OnInit {
     const payload = {
       metodo_pago: this.metodoPagoSeleccionado === 'MIXTO' ? 'MIXTO' : this.metodoPagoSeleccionado,
       total: this.totalAPagarFinal,
+      descuento_saldo_favor: this.usarSaldoAFavor
+        ? Math.min(this.cartService.calcularTotal(), this.saldoAFavorTotal)
+        : 0,
       detalles: detalles,
       pagos_detalle: desglose,
       cliente_id: this.clienteSeleccionado ? this.clienteSeleccionado.id : null,

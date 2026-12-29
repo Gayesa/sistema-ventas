@@ -1,48 +1,402 @@
-<div class="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
-  <div class="sm:mx-auto sm:w-full sm:max-w-md">
-    <div class="flex justify-center">
-      <div class="w-32 h-32 bg-primary/5 rounded-3xl flex items-center justify-center p-3">
-        <img src="/assets/images/logo-mercurio.png" alt="MERCURIO Logo" class="w-full h-full object-contain drop-shadow-sm">
+<div class="login-shell font-sans w-full min-h-screen lg:h-screen lg:overflow-hidden flex bg-white overflow-x-hidden">
+
+  <!-- Mobile Compact Header (< 992px) -->
+  <div class="mobile-banner">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-[#030c1d] border-2 border-[#00d2ff] flex items-center justify-center shadow-[0_0_12px_rgba(0,210,255,0.45)]">
+        <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="4" y="16" width="4" height="7" rx="1" fill="#00d2ff"></rect>
+          <rect x="11" y="12" width="4" height="11" rx="1" fill="#00d2ff"></rect>
+          <rect x="18" y="8" width="4" height="15" rx="1" fill="#9be12c"></rect>
+          <path d="M5 13L12 8L17 10L23 4M23 4H18.5M23 4V8.5" stroke="#9be12c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="text-white font-extrabold tracking-wider text-lg leading-none">MERCURIO</div>
+        <span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#9be12c] text-[#030c1d] text-[10px] font-extrabold uppercase tracking-wide">
+          Ventas y Finanzas
+        </span>
       </div>
     </div>
-    <h2 class="mt-6 text-center text-3xl font-extrabold text-textMain tracking-tight">
-      MERCURIO
-    </h2>
-    <p class="mt-2 text-center text-sm text-textSecondary">
-      Ingresa tus credenciales para continuar
-    </p>
+    <div class="text-right text-xs font-extrabold tracking-wide">
+      <span class="text-[#9be12c]">Ai</span><span class="text-white">QUANTYX</span>
+    </div>
   </div>
 
-  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-    <div class="bg-white py-8 px-4 shadow-soft sm:rounded-2xl sm:px-10 border border-slate-100">
-      <form class="space-y-6" (ngSubmit)="onSubmit()">
-        
-        <div *ngIf="error" class="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100 flex items-center gap-2">
-          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+  <!-- ================================================================== -->
+  <!-- PANEL IZQUIERDO (60%) — HERO CORPORATIVO CON FONDO POS/LAPTOP      -->
+  <!-- ================================================================== -->
+  <section class="hero-panel">
+
+    <!-- 1. Header Superior: AiQUANTYX SOLUTIONS -->
+    <div class="brand-header relative z-10 select-none">
+      <div class="aiquantyx-logo">
+        <svg class="ai-monogram" viewBox="0 0 68 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ai">
+          <defs>
+            <linearGradient id="aiLimeGrad" x1="0" y1="0" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a8f500"/>
+              <stop offset="100%" stop-color="#65c400"/>
+            </linearGradient>
+            <linearGradient id="aiStemGrad" x1="0" y1="16" x2="0" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c9f7b5"/>
+              <stop offset="100%" stop-color="#7ce020"/>
+            </linearGradient>
+          </defs>
+          <path d="M21 4H30.5L47 50H37.2L33.8 40H17.5L14.1 50H4.5L21 4ZM20.2 31.8H31.1L25.7 15.2L20.2 31.8Z" fill="url(#aiLimeGrad)"/>
+          <rect x="52" y="4" width="10.5" height="9.5" rx="1" fill="#a8f500"/>
+          <rect x="52" y="17.5" width="10.5" height="32.5" rx="1" fill="url(#aiStemGrad)"/>
+        </svg>
+        <div class="quantyx-wordmark">
+          <span class="quantyx-main">QUANTYX</span>
+          <span class="quantyx-sub">SOLUTIONS</span>
+        </div>
+      </div>
+      <div class="brand-divider"></div>
+      <div class="brand-tagline">
+        <span>Tecnología que</span>
+        <span>transforma organizaciones</span>
+      </div>
+    </div>
+
+    <!-- 2. Bloque Central: Marca + Subtítulo + 4 Características en Columna Vertical Única -->
+    <div class="relative z-10 my-auto py-3 max-w-lg space-y-6">
+      <!-- Marca Principal -->
+      <div class="flex items-center gap-5">
+        <div class="brand-ring w-24 h-24 p-[3.5px] rounded-full shrink-0" aria-hidden="true">
+          <div class="brand-ring-inner w-full h-full rounded-full flex items-center justify-center">
+            <svg class="w-14 h-14" viewBox="0 0 56 56" fill="none">
+              <defs>
+                <linearGradient id="mercurioBarLime" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#b5f536"></stop>
+                  <stop offset="100%" stop-color="#84cc16"></stop>
+                </linearGradient>
+                <linearGradient id="mercurioBarCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#00d2ff"></stop>
+                  <stop offset="100%" stop-color="#0284c7"></stop>
+                </linearGradient>
+              </defs>
+              <!-- 3 ascending lime bars + 4th tallest cyan/blue bar -->
+              <rect x="8" y="34" width="7.5" height="12" rx="2.5" fill="url(#mercurioBarLime)"></rect>
+              <rect x="18.5" y="28" width="7.5" height="18" rx="2.5" fill="url(#mercurioBarLime)"></rect>
+              <rect x="29" y="22" width="7.5" height="24" rx="2.5" fill="url(#mercurioBarLime)"></rect>
+              <rect x="39.5" y="14" width="8" height="32" rx="2.5" fill="url(#mercurioBarCyan)"></rect>
+              <!-- Broken ascending lime arrow -->
+              <path d="M9 26.5L19.5 18.5L26.5 21.5L36.5 11.5L45.5 7.5M45.5 7.5H38.5M45.5 7.5V14.5" stroke="#b5f536" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <h1 class="text-[3.2rem] leading-none font-extrabold tracking-[1px] text-white">MERCURIO</h1>
+          <div class="brand-ribbon">
+            <span>Ventas y Finanzas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtítulo -->
+      <p class="text-[1.35rem] xl:text-[1.5rem] font-semibold text-white/95 leading-snug">
+        El control inteligente de <span class="text-[#9be12c] font-bold">tu negocio</span>
+      </p>
+
+      <!-- 4 Características en Columna Vertical Única (Píldora Neón + Doble Anillo) -->
+      <ul class="flex flex-col gap-3.5 pt-1">
+        <li class="flex items-center gap-4">
+          <span class="feature-pill w-[58px] h-[42px] rounded-full flex items-center shrink-0" aria-hidden="true">
+            <span class="feature-circle w-[42px] h-[42px] -ml-px p-[2px] rounded-full shrink-0">
+              <span class="feature-circle-core w-full h-full rounded-full flex items-center justify-center text-[#b5f536]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+              </span>
+            </span>
+          </span>
+          <span class="text-[1rem] font-medium text-[#f8fafc] drop-shadow-sm">Ventas y Punto de Venta</span>
+        </li>
+
+        <li class="flex items-center gap-4">
+          <span class="feature-pill w-[58px] h-[42px] rounded-full flex items-center shrink-0" aria-hidden="true">
+            <span class="feature-circle w-[42px] h-[42px] -ml-px p-[2px] rounded-full shrink-0">
+              <span class="feature-circle-core w-full h-full rounded-full flex items-center justify-center text-[#b5f536]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+              </span>
+            </span>
+          </span>
+          <span class="text-[1rem] font-medium text-[#f8fafc] drop-shadow-sm">Inventario Inteligente</span>
+        </li>
+
+        <li class="flex items-center gap-4">
+          <span class="feature-pill w-[58px] h-[42px] rounded-full flex items-center shrink-0" aria-hidden="true">
+            <span class="feature-circle w-[42px] h-[42px] -ml-px p-[2px] rounded-full shrink-0">
+              <span class="feature-circle-core w-full h-full rounded-full flex items-center justify-center text-[#b5f536]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </span>
+            </span>
+          </span>
+          <span class="text-[1rem] font-medium text-[#f8fafc] drop-shadow-sm">Finanzas y Contabilidad</span>
+        </li>
+
+        <li class="flex items-center gap-4">
+          <span class="feature-pill w-[58px] h-[42px] rounded-full flex items-center shrink-0" aria-hidden="true">
+            <span class="feature-circle w-[42px] h-[42px] -ml-px p-[2px] rounded-full shrink-0">
+              <span class="feature-circle-core w-full h-full rounded-full flex items-center justify-center text-[#b5f536]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </span>
+            </span>
+          </span>
+          <span class="text-[1rem] font-medium text-[#f8fafc] drop-shadow-sm">Reportes y Análisis</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 3. Barra Inferior de Confianza (Trust Bar Translúcido con Divisores) -->
+    <div class="relative z-10 trust-bar px-7 py-3.5 rounded-full flex items-center justify-between gap-4 max-w-[660px]">
+      <!-- 1. Seguro y Confiable -->
+      <div class="flex items-center gap-2.5">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5L4.5 6.5V13.2C4.5 19.3 8.5 24.4 14 26C19.5 24.4 23.5 19.3 23.5 13.2V6.5L14 2.5Z" fill="#a3e635"></path>
+          <path d="M10.2 14.3L12.8 16.9L18.2 11.4" stroke="#030f22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="text-[0.76rem] leading-[1.2] font-semibold text-white">
+          <div>Seguro</div>
+          <div class="text-white/85 font-medium">y Confiable</div>
+        </div>
+      </div>
+
+      <span class="w-px h-8 bg-[#00d2ff]/25 shrink-0" aria-hidden="true"></span>
+
+      <!-- 2. Rápido y Eficiente -->
+      <div class="flex items-center gap-2.5">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M15.8 2.5L5.8 15.2H13.4L12.2 25.5L22.2 12.8H14.6L15.8 2.5Z" fill="#a3e635"></path>
+        </svg>
+        <div class="text-[0.76rem] leading-[1.2] font-semibold text-white">
+          <div>Rápido</div>
+          <div class="text-white/85 font-medium">y Eficiente</div>
+        </div>
+      </div>
+
+      <span class="w-px h-8 bg-[#00d2ff]/25 shrink-0" aria-hidden="true"></span>
+
+      <!-- 3. En la Nube -->
+      <div class="flex flex-col items-center justify-center text-center gap-1">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M8.5 22H20.2C23.1 22 25.5 19.7 25.5 16.8C25.5 14.2 23.5 12 20.9 11.7C20.1 8.1 16.9 5.5 13.1 5.5C8.9 5.5 5.4 8.7 5.1 12.8C3.2 13.5 2 15.3 2 17.4C2 20 4.2 22 8.5 22Z" fill="#a3e635"></path>
+        </svg>
+        <span class="text-[0.74rem] leading-none font-semibold text-white whitespace-nowrap">En la Nube</span>
+      </div>
+
+      <span class="w-px h-8 bg-[#00d2ff]/25 shrink-0" aria-hidden="true"></span>
+
+      <!-- 4. Soporte Especializado -->
+      <div class="flex flex-col items-center justify-center text-center gap-1">
+        <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M5.5 15V13.5C5.5 8.8 9.3 5 14 5C18.7 5 22.5 8.8 22.5 13.5V15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path>
+          <rect x="3.5" y="13.5" width="4.5" height="8" rx="2.2" fill="#a3e635"></rect>
+          <rect x="20" y="13.5" width="4.5" height="8" rx="2.2" fill="#a3e635"></rect>
+          <path d="M22.2 20.5C22.2 23 20.2 24.5 17.5 24.5H15.2" stroke="#a3e635" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <div class="text-[0.72rem] leading-[1.15] font-semibold text-white">
+          <div>Soporte</div>
+          <div class="text-white/85 font-medium">Especializado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divisor Orgánico Curva SVG con Doble Borde de Luz Lima-Cian -->
+    <svg class="absolute top-0 -right-px h-full w-24 z-[15] pointer-events-none" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="mercurioLimeCyan" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#00d2ff"></stop>
+          <stop offset="48%" stop-color="#9be12c"></stop>
+          <stop offset="100%" stop-color="#00d2ff"></stop>
+        </linearGradient>
+        <linearGradient id="mercurioCyanLime" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#9be12c"></stop>
+          <stop offset="52%" stop-color="#00d2ff"></stop>
+          <stop offset="100%" stop-color="#9be12c"></stop>
+        </linearGradient>
+        <filter id="waveGlow" x="-40%" y="0%" width="180%" height="100%">
+          <feGaussianBlur stdDeviation="3.5"></feGaussianBlur>
+        </filter>
+      </defs>
+      <!-- Secondary outer neon ribbon -->
+      <path d="M50 0 C6 240, 86 480, 32 740 C10 860, 42 940, 56 1000" fill="none" stroke="url(#mercurioCyanLime)" stroke-width="3.5" opacity="0.7" filter="url(#waveGlow)"></path>
+      <!-- Pure white fill joining the right panel -->
+      <path d="M62 0 C18 240, 96 480, 42 740 C20 860, 52 940, 66 1000 L100 1000 L100 0 Z" fill="#ffffff"></path>
+      <!-- Primary crisp luminous double-gradient stroke (3.5px) -->
+      <path d="M60 0 C16 240, 94 480, 40 740 C18 860, 50 940, 64 1000" fill="none" stroke="url(#mercurioLimeCyan)" stroke-width="3.8" stroke-linecap="round"></path>
+    </svg>
+  </section>
+
+  <!-- ================================================================== -->
+  <!-- PANEL DERECHO (40%) — FORMULARIO DE ACCESO EMPRESARIAL             -->
+  <!-- ================================================================== -->
+  <section class="form-panel relative w-[40%] min-h-screen bg-white flex flex-col items-center justify-center p-10 overflow-hidden">
+    <!-- Subtle Ice-Blue Organic Corner Waves -->
+    <svg class="absolute top-0 right-0 w-[280px] h-[220px] pointer-events-none" viewBox="0 0 280 220" fill="none" aria-hidden="true">
+      <path d="M60 0 C120 95, 195 120, 280 185 L280 0 Z" fill="#f0f6fc"></path>
+      <path d="M125 0 C170 72, 225 90, 280 135 L280 0 Z" fill="#e6f0fa" opacity="0.65"></path>
+    </svg>
+    <svg class="absolute bottom-0 left-0 w-[260px] h-[180px] pointer-events-none" viewBox="0 0 260 180" fill="none" aria-hidden="true">
+      <path d="M0 40 C85 85, 145 125, 220 180 L0 180 Z" fill="#f0f6fc"></path>
+    </svg>
+
+    <div class="relative z-10 w-full max-w-[430px] flex flex-col">
+
+      <!-- 1. Píldora de Seguridad Superior -->
+      <div class="flex justify-center mb-5">
+        <span class="secure-pill py-2 pr-6 pl-3.5 rounded-full border border-[#d4e8fc] inline-flex items-center gap-3 text-[#0c2d57] text-[0.9rem] font-extrabold tracking-[0.06em] uppercase">
+          <svg width="30" height="34" viewBox="0 0 30 34" fill="none" class="shrink-0 drop-shadow-sm" aria-hidden="true">
+            <defs>
+              <linearGradient id="shieldBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0284c7"></stop>
+                <stop offset="55%" stop-color="#0b4f8c"></stop>
+                <stop offset="100%" stop-color="#0c2d57"></stop>
+              </linearGradient>
+              <linearGradient id="shieldHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32"></stop>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M15 1.5L2.5 6.4V15.4C2.5 23.4 7.8 30.2 15 32.5C22.2 30.2 27.5 23.4 27.5 15.4V6.4L15 1.5Z" fill="url(#shieldBlueGrad)"></path>
+            <path d="M15 1.5L2.5 6.4V15.4C2.5 23.4 7.8 30.2 15 32.5V1.5Z" fill="url(#shieldHighlight)"></path>
+            <path d="M15 3.3L4.3 7.5V15.3C4.3 22.2 8.8 28.2 15 30.4C21.2 28.2 25.7 22.2 25.7 15.3V7.5L15 3.3Z" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1"></path>
+            <!-- Solid white padlock -->
+            <path d="M11.6 14.5V12.7C11.6 10.8 13.1 9.3 15 9.3C16.9 9.3 18.4 10.8 18.4 12.7V14.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></path>
+            <rect x="9.8" y="14.2" width="10.4" height="8.6" rx="2.2" fill="#ffffff"></rect>
+            <circle cx="15" cy="17.8" r="1.15" fill="#0c2d57"></circle>
+            <rect x="14.35" y="18.3" width="1.3" height="2.4" rx="0.6" fill="#0c2d57"></rect>
+          </svg>
+          <span>ACCESO SEGURO</span>
+        </span>
+      </div>
+
+      <!-- 2. Encabezado de Bienvenida -->
+      <div class="text-center mb-7">
+        <h2 class="text-[2.25rem] leading-tight font-extrabold tracking-tight text-[#091e3a]">
+          Bienvenido a <span class="mercurio-wordmark">MERCURIO</span>
+        </h2>
+        <p class="mt-2 text-[0.95rem] text-[#334155]">
+          Ingresa tus credenciales para acceder a la plataforma
+        </p>
+      </div>
+
+      <!-- 3. Formulario (lógica intacta) -->
+      <form class="space-y-5" (ngSubmit)="onSubmit()">
+
+        <!-- Mensaje de error -->
+        <div *ngIf="error" role="alert" class="bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm border border-red-200 flex items-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
           <span class="font-medium">{{ error }}</span>
         </div>
 
+        <!-- Aviso auxiliar -->
+        <div *ngIf="infoMessage" class="bg-[#f0f6fc] text-[#0b3c75] px-4 py-3 rounded-xl text-xs border border-[#dbeafe] flex items-start gap-2.5">
+          <svg class="w-4 h-4 shrink-0 mt-0.5 text-[#1d70b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span class="leading-relaxed">{{ infoMessage }}</span>
+        </div>
+
+        <!-- Campo Correo Electrónico -->
         <div>
-          <label for="email" class="block text-sm font-medium text-textMain">
-            Correo electrónico
+          <label for="email" class="flex items-center gap-2 text-sm font-semibold text-[#1e293b] mb-1.5">
+            <svg class="w-4 h-4 text-[#2589d0] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+              <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+            </svg>
+            <span>Correo electrónico institucional</span>
           </label>
-          <div class="mt-1">
-            <input id="email" name="email" type="email" autocomplete="email" required [(ngModel)]="email" class="appearance-none block w-full px-4 py-3 border border-slate-200 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all sm:text-sm bg-slate-50" placeholder="Ingresa tu correo electrónico">
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#2589d0]/75">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+              </svg>
+            </span>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              [(ngModel)]="email"
+              class="login-input w-full rounded-xl bg-[#f8fafc] border border-[#cbd5e1] text-[#0f172a] text-[0.92rem] placeholder:text-[#94a3b8] pl-10 pr-4 py-3"
+              placeholder="usuario@entidad.gov.co">
           </div>
         </div>
 
+        <!-- Campo Contraseña -->
         <div>
-          <label for="password" class="block text-sm font-medium text-textMain">
-            Contraseña
+          <label for="password" class="flex items-center gap-2 text-sm font-semibold text-[#1e293b] mb-1.5">
+            <svg class="w-4 h-4 text-[#2589d0] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span>Contraseña</span>
           </label>
-          <div class="mt-1">
-            <input id="password" name="password" type="password" autocomplete="current-password" required [(ngModel)]="pass" class="appearance-none block w-full px-4 py-3 border border-slate-200 rounded-xl shadow-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all sm:text-sm bg-slate-50" placeholder="Ingresa tu contraseña">
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#2589d0]/75">
+              <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+              </svg>
+            </span>
+            <input
+              id="password"
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              required
+              [(ngModel)]="pass"
+              class="login-input w-full rounded-xl bg-[#f8fafc] border border-[#cbd5e1] text-[#0f172a] text-[0.92rem] placeholder:text-[#94a3b8] pl-10 pr-11 py-3"
+              placeholder="Ingrese su contraseña">
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-[#1d70b8] transition-colors">
+              <svg *ngIf="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <svg *ngIf="showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Enlace auxiliar -->
+          <div class="mt-2 flex justify-end">
+            <a
+              href="#"
+              (click)="mostrarAyudaContrasena($event)"
+              class="text-[0.85rem] font-semibold text-[#1d70b8] hover:text-[#0b3c75] transition-colors inline-flex items-center gap-0.5">
+              <span>¿Olvidaste tu contraseña?</span>
+              <span aria-hidden="true">&gt;</span>
+            </a>
           </div>
         </div>
 
-        <div>
-          <button type="submit" [disabled]="loading" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-primary hover:bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all transform hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed">
-            <span *ngIf="!loading">Iniciar Sesión</span>
+        <!-- 4. Botón Principal CTA -->
+        <div class="pt-1">
+          <button
+            type="submit"
+            [disabled]="loading"
+            class="login-cta w-full h-12 rounded-full text-white font-bold text-[0.95rem] flex items-center justify-center gap-2.5">
+            <ng-container *ngIf="!loading">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+              </svg>
+              <span>Iniciar sesión</span>
+              <span aria-hidden="true">→</span>
+            </ng-container>
             <span *ngIf="loading" class="flex items-center gap-2">
               <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -53,6 +407,33 @@
           </button>
         </div>
       </form>
+
+      <!-- 5. Caja de Soporte Técnico -->
+      <a
+        href="mailto:soporte@aiquantyx.com?subject=Soporte%20MERCURIO"
+        class="mt-7 flex items-center justify-between gap-3 px-4 py-3.5 rounded-[14px] bg-[#f0f6fc] hover:bg-[#e5f0fb] border border-[#cfe3f8] shadow-[0_2px_10px_rgba(29,95,167,0.06)] transition-colors group">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="w-12 h-12 rounded-xl bg-white text-[#1d5fa7] border border-[#dbeafe] shadow-sm flex items-center justify-center shrink-0">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M7 17V15C7 10.03 11.03 6 16 6C20.97 6 25 10.03 25 15V17" stroke="#1d5fa7" stroke-width="2.6" stroke-linecap="round"></path>
+              <rect x="4.5" y="15.5" width="5" height="9" rx="2.5" fill="#1d5fa7"></rect>
+              <rect x="22.5" y="15.5" width="5" height="9" rx="2.5" fill="#1d5fa7"></rect>
+              <path d="M24.5 23C24.5 25.8 22.3 27.5 19.2 27.5H17.4" stroke="#2589d0" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="16.4" cy="27.5" r="1.4" fill="#1d5fa7"></circle>
+            </svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-[#091e3a] leading-tight">¿Necesitas ayuda?</p>
+            <p class="text-xs text-[#475569] mt-0.5 truncate">Contacta a nuestro equipo de soporte</p>
+          </div>
+        </div>
+        <span class="text-[#1d5fa7] font-bold text-base group-hover:translate-x-0.5 transition-transform" aria-hidden="true">&gt;</span>
+      </a>
+
+      <!-- 6. Footer Corporativo -->
+      <p class="mt-7 text-center text-[0.72rem] text-[#94a3b8]">
+        © 2026 AIQUANTYX Solutions | Todos los derechos reservados.
+      </p>
     </div>
-  </div>
+  </section>
 </div>

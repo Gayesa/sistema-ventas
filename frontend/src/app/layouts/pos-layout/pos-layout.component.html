@@ -66,7 +66,15 @@
             <h3 class="text-xs font-semibold text-slate-800 leading-snug line-clamp-2" [title]="item.nombre">
               {{ item.nombre }}
             </h3>
-            <span class="text-[10px] font-mono text-slate-400">SKU: {{ item.sku }}</span>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span class="text-[10px] font-mono text-slate-400">SKU: {{ item.sku }}</span>
+              <span *ngIf="item.aplicaIva && (item.porcentajeIva || 0) > 0" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                IVA {{ item.porcentajeIva }}%
+              </span>
+              <span *ngIf="!item.aplicaIva || !(item.porcentajeIva || 0)" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
+                Exento / 0%
+              </span>
+            </div>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
@@ -154,7 +162,7 @@
         <span>{{ cartService.calcularSubtotal() | currency:'COP':'symbol':'1.0-0' }}</span>
       </div>
       <div class="flex justify-between text-sm text-textSecondary">
-        <span>Impuestos (10%)</span>
+        <span>Impuestos (IVA)</span>
         <span>{{ cartService.calcularImpuestos() | currency:'COP':'symbol':'1.0-0' }}</span>
       </div>
       <div class="flex justify-between items-end pt-2 border-t border-slate-200 mt-2">

@@ -51,6 +51,12 @@ export class Producto {
   @Column({ type: 'boolean', default: true })
   is_active: boolean;
 
+  @Column({ name: 'aplica_iva', type: 'boolean', default: false })
+  aplicaIva: boolean;
+
+  @Column({ name: 'porcentaje_iva', type: 'decimal', precision: 5, scale: 2, default: 0 })
+  porcentajeIva: number;
+
   @Column({ name: 'mostrar_en_web', type: 'boolean', default: false })
   mostrarEnWeb: boolean;
 

@@ -78,27 +78,32 @@ export class ReportesService {
     });
   }
 
-  async obtenerFinanzasGlobales() {
-    // Calculamos ventas, compras, etc por empresa
-    const ventas = await this.ventaRepository
+  async obtenerFinanzasGlobales(periodo?: string) {
+    const startDate = periodo ? this.resolvePeriodStartDate(periodo) : null;
+
+    const ventasQb = this.ventaRepository
       .createQueryBuilder('venta')
       .select('venta.empresa_id', 'empresa_id')
-      .addSelect('SUM(venta.total)', 'total_ventas')
-      .groupBy('venta.empresa_id')
-      .getRawMany();
+      .addSelect('SUM(venta.total)', 'total_ventas');
 
-    const compras = await this.compraRepository
+    const comprasQb = this.compraRepository
       .createQueryBuilder('compra')
       .select('compra.empresa_id', 'empresa_id')
-      .addSelect('SUM(compra.total_compra)', 'total_compras')
-      .groupBy('compra.empresa_id')
-      .getRawMany();
+      .addSelect('SUM(compra.total_compra)', 'total_compras');
+
+    if (startDate) {
+      ventasQb.where('venta.fecha >= :startDate', { startDate });
+      comprasQb.where('compra.fecha_compra >= :startDate', { startDate });
+    }
+
+    const ventas = await ventasQb.groupBy('venta.empresa_id').getRawMany();
+    const compras = await comprasQb.groupBy('compra.empresa_id').getRawMany();
 
     const empresas = await this.empresaRepository.find();
 
     return empresas.map(emp => {
-      const v = ventas.find(v => v.empresa_id === emp.id);
-      const c = compras.find(c => c.empresa_id === emp.id);
+      const v = ventas.find(v => String(v.empresa_id) === String(emp.id));
+      const c = compras.find(c => String(c.empresa_id) === String(emp.id));
       const totalVentas = v ? Number(v.total_ventas) : 0;
       const totalCompras = c ? Number(c.total_compras) : 0;
       return {
@@ -109,6 +114,175 @@ export class ReportesService {
         ganancia_bruta: totalVentas - totalCompras
       };
     });
+  }
+
+  private resolvePeriodStartDate(periodo: string): Date {
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(0, 0, 0, 0);
+
+    switch ((periodo || 'mes').toLowerCase()) {
+      case 'dias':
+        start.setDate(start.getDate() - 6);
+        return start;
+      case 'semana':
+        start.setDate(start.getDate() - 27);
+        return start;
+      case 'trimestre':
+        start.setMonth(start.getMonth() - 11, 1);
+        return start;
+      case 'semestre':
+        start.setMonth(start.getMonth() - 11, 1);
+        return start;
+      case 'anio':
+        start.setFullYear(start.getFullYear() - 4, 0, 1);
+        return start;
+      case 'mes':
+      default:
+        start.setMonth(start.getMonth() - 11, 1);
+        return start;
+    }
+  }
+
+  async obtenerFlujoFinancieroAdmin(empresaId: string, rawPeriodo?: string) {
+    const periodo = ['dias', 'semana', 'mes', 'trimestre', 'semestre', 'anio'].includes(
+      (rawPeriodo || '').toLowerCase(),
+    )
+      ? (rawPeriodo || 'mes').toLowerCase()
+      : 'mes';
+
+    const now = new Date();
+    const buckets: Array<{ key: string; label: string; start: Date; end: Date }> = [];
+    const monthShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    if (periodo === 'dias') {
+      // Últimos 7 días
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - i);
+        const end = new Date(d);
+        end.setHours(23, 59, 59, 999);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = `${String(d.getDate()).padStart(2, '0')} ${monthShort[d.getMonth()]}`;
+        buckets.push({ key, label, start: d, end });
+      }
+    } else if (periodo === 'semana') {
+      // Últimas 4 semanas (bloques de 7 días hasta hoy)
+      for (let i = 3; i >= 0; i--) {
+        const end = new Date(now);
+        end.setHours(23, 59, 59, 999);
+        end.setDate(end.getDate() - i * 7);
+        const start = new Date(end);
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - 6);
+        const label = `${String(start.getDate()).padStart(2, '0')} ${monthShort[start.getMonth()]} - ${String(end.getDate()).padStart(2, '0')} ${monthShort[end.getMonth()]}`;
+        buckets.push({ key: `W${3 - i}`, label, start, end });
+      }
+    } else if (periodo === 'mes') {
+      // Últimos 12 meses
+      for (let i = 11; i >= 0; i--) {
+        const start = new Date(now.getFullYear(), now.getMonth() - i, 1, 0, 0, 0, 0);
+        const end = new Date(start.getFullYear(), start.getMonth() + 1, 0, 23, 59, 59, 999);
+        const key = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}`;
+        const label = `${monthShort[start.getMonth()]} ${String(start.getFullYear()).slice(-2)}`;
+        buckets.push({ key, label, start, end });
+      }
+    } else if (periodo === 'trimestre') {
+      // Últimos 4 trimestres
+      const currentQ = Math.floor(now.getMonth() / 3);
+      for (let i = 3; i >= 0; i--) {
+        const totalQ = now.getFullYear() * 4 + currentQ - i;
+        const year = Math.floor(totalQ / 4);
+        const q = ((totalQ % 4) + 4) % 4;
+        const start = new Date(year, q * 3, 1, 0, 0, 0, 0);
+        const end = new Date(year, q * 3 + 3, 0, 23, 59, 59, 999);
+        const key = `${year}-Q${q + 1}`;
+        const label = `T${q + 1} ${year}`;
+        buckets.push({ key, label, start, end });
+      }
+    } else if (periodo === 'semestre') {
+      // Últimos 2 semestres
+      const currentS = now.getMonth() < 6 ? 0 : 1;
+      for (let i = 1; i >= 0; i--) {
+        const totalS = now.getFullYear() * 2 + currentS - i;
+        const year = Math.floor(totalS / 2);
+        const s = ((totalS % 2) + 2) % 2;
+        const start = new Date(year, s * 6, 1, 0, 0, 0, 0);
+        const end = new Date(year, s * 6 + 6, 0, 23, 59, 59, 999);
+        const key = `${year}-S${s + 1}`;
+        const label = s === 0 ? `S1 ${year} (Ene-Jun)` : `S2 ${year} (Jul-Dic)`;
+        buckets.push({ key, label, start, end });
+      }
+    } else {
+      // Últimos 5 años
+      for (let i = 4; i >= 0; i--) {
+        const year = now.getFullYear() - i;
+        const start = new Date(year, 0, 1, 0, 0, 0, 0);
+        const end = new Date(year, 11, 31, 23, 59, 59, 999);
+        buckets.push({ key: String(year), label: String(year), start, end });
+      }
+    }
+
+    const rangeStart = buckets[0].start;
+    const rangeEnd = buckets[buckets.length - 1].end;
+
+    const [ventas, compras] = await Promise.all([
+      this.ventaRepository
+        .createQueryBuilder('venta')
+        .select(['venta.fecha', 'venta.total', 'venta.estado'])
+        .where('venta.empresa_id::text = :empresaId::text', { empresaId })
+        .andWhere('venta.fecha >= :rangeStart AND venta.fecha <= :rangeEnd', {
+          rangeStart,
+          rangeEnd,
+        })
+        .getMany(),
+      this.compraRepository
+        .createQueryBuilder('compra')
+        .select(['compra.fecha_compra', 'compra.total_compra'])
+        .where('compra.empresa_id::text = :empresaId::text', { empresaId })
+        .andWhere(
+          'compra.fecha_compra >= :rangeStart AND compra.fecha_compra <= :rangeEnd',
+          { rangeStart, rangeEnd },
+        )
+        .getMany(),
+    ]);
+
+    const ingresosArr = new Array<number>(buckets.length).fill(0);
+    const gastosArr = new Array<number>(buckets.length).fill(0);
+
+    for (const v of ventas) {
+      if (v.estado && ['ANULADA', 'CANCELADA'].includes(v.estado.toUpperCase())) {
+        continue;
+      }
+      const ts = new Date(v.fecha).getTime();
+      const idx = buckets.findIndex(
+        (b) => ts >= b.start.getTime() && ts <= b.end.getTime(),
+      );
+      if (idx >= 0) {
+        ingresosArr[idx] += Number(v.total || 0);
+      }
+    }
+
+    for (const c of compras) {
+      const ts = new Date(c.fecha_compra).getTime();
+      const idx = buckets.findIndex(
+        (b) => ts >= b.start.getTime() && ts <= b.end.getTime(),
+      );
+      if (idx >= 0) {
+        gastosArr[idx] += Number(c.total_compra || 0);
+      }
+    }
+
+    const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+    return {
+      periodo,
+      labels: buckets.map((b) => b.label),
+      ingresos: ingresosArr.map(round2),
+      gastos: gastosArr.map(round2),
+      ganancias: ingresosArr.map((ing, i) => round2(ing - gastosArr[i])),
+    };
   }
 
   async obtenerDashboardStats() {

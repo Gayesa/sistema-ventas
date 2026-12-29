@@ -4,6 +4,8 @@ import { Repository, DataSource } from 'typeorm';
 import { Producto } from './entities/producto.entity';
 import { ProductoVariante } from './entities/producto-variante.entity';
 import { Categoria } from './entities/categoria.entity';
+import { CreateProductoDto } from './dto/create-producto.dto';
+import { UpdateProductoDto } from './dto/update-producto.dto';
 import { ClsService } from 'nestjs-cls';
 
 @Injectable()
@@ -19,7 +21,22 @@ export class ProductosService {
     private dataSource: DataSource
   ) {}
 
-  async create(data: any) {
+  private normalizeIva(
+    aplicaIva?: boolean,
+    porcentajeIva?: number,
+  ): { aplicaIva: boolean; porcentajeIva: number } {
+    const aplica = Boolean(aplicaIva);
+    if (!aplica) {
+      return { aplicaIva: false, porcentajeIva: 0 };
+    }
+    const pct = Number(porcentajeIva ?? 0);
+    if (Number.isNaN(pct) || pct < 0 || pct > 100) {
+      throw new BadRequestException('El porcentaje de IVA debe estar entre 0 y 100.');
+    }
+    return { aplicaIva: true, porcentajeIva: Math.round(pct * 100) / 100 };
+  }
+
+  async create(data: CreateProductoDto) {
     const empresa_id = this.cls.get('empresa_id');
     
     // Validaciones de campos requeridos
@@ -54,18 +71,22 @@ export class ProductosService {
       }
     }
 
+    const ivaConfig = this.normalizeIva(data.aplicaIva, data.porcentajeIva);
+
     // 1. Create the main Producto
     const producto = this.productosRepo.create({
       empresa_id,
       nombre: data.nombre.trim(),
-      descripcion: data.descripcion?.trim() || null,
-      categoria_id: data.subcategoria_id || null,
-      proveedor_id: data.proveedor_id || null,
+      descripcion: (data.descripcion?.trim() || null) as any,
+      categoria_id: (data.subcategoria_id || null) as any,
+      proveedor_id: (data.proveedor_id || null) as any,
       unidad_medida: data.unidad_medida || 'Unidad',
-      imagen_url: data.foto_url || null,
+      imagen_url: (data.foto_url || null) as any,
       is_active: data.is_active !== undefined ? data.is_active : true,
       es_compuesto: false,
       controla_lotes: Boolean(data.controla_lotes),
+      aplicaIva: ivaConfig.aplicaIva,
+      porcentajeIva: ivaConfig.porcentajeIva,
     });
     const savedProducto = await this.productosRepo.save(producto);
 
@@ -78,8 +99,8 @@ export class ProductosService {
       precio_venta: data.precio_venta,
       stock_actual: 0, // In creation, stock_actual should be 0 because we just define the minimum, or maybe they want to start with 0
       stock_minimo: data.stock_minimo !== undefined ? data.stock_minimo : 10,
-      atributos: null,
-      rentabilidad_mensaje: data.rentabilidad_mensaje || null
+      atributos: null as any,
+      rentabilidad_mensaje: (data.rentabilidad_mensaje || null) as any
     });
     await this.variantesRepo.save(variante);
 
@@ -190,7 +211,7 @@ export class ProductosService {
     };
   }
 
-  async update(id: string, data: any) {
+  async update(id: string, data: UpdateProductoDto) {
     const empresa_id = this.cls.get('empresa_id');
     const producto = await this.findOne(id);
 
@@ -203,7 +224,7 @@ export class ProductosService {
     }
 
     // Update Producto
-    if (data.descripcion !== undefined) producto.descripcion = data.descripcion?.trim() || null;
+    if (data.descripcion !== undefined) producto.descripcion = (data.descripcion?.trim() || null) as any;
     if (data.subcategoria_id !== undefined) {
       // Validar que la categoría existe
       if (data.subcategoria_id) {
@@ -214,13 +235,22 @@ export class ProductosService {
           throw new BadRequestException('La subcategoría seleccionada no existe');
         }
       }
-      producto.categoria_id = data.subcategoria_id;
+      producto.categoria_id = (data.subcategoria_id || null) as any;
     }
-    if (data.foto_url !== undefined) producto.imagen_url = data.foto_url;
+    if (data.foto_url !== undefined) producto.imagen_url = (data.foto_url || null) as any;
     if (data.unidad_medida !== undefined) producto.unidad_medida = data.unidad_medida;
     if (data.is_active !== undefined) producto.is_active = data.is_active;
-    if (data.proveedor_id !== undefined) producto.proveedor_id = data.proveedor_id || null;
+    if (data.proveedor_id !== undefined) producto.proveedor_id = (data.proveedor_id || null) as any;
     if (data.controla_lotes !== undefined) producto.controla_lotes = Boolean(data.controla_lotes);
+    if (data.aplicaIva !== undefined || data.porcentajeIva !== undefined) {
+      const nextAplica =
+        data.aplicaIva !== undefined ? Boolean(data.aplicaIva) : Boolean(producto.aplicaIva);
+      const nextPorcentaje =
+        data.porcentajeIva !== undefined ? Number(data.porcentajeIva) : Number(producto.porcentajeIva ?? 0);
+      const ivaConfig = this.normalizeIva(nextAplica, nextPorcentaje);
+      producto.aplicaIva = ivaConfig.aplicaIva;
+      producto.porcentajeIva = ivaConfig.porcentajeIva;
+    }
 
     await this.productosRepo.save(producto);
 
@@ -251,7 +281,7 @@ export class ProductosService {
         variante.precio_venta = data.precio_venta;
       }
       if (data.stock_minimo !== undefined) variante.stock_minimo = data.stock_minimo;
-      if (data.rentabilidad_mensaje !== undefined) variante.rentabilidad_mensaje = data.rentabilidad_mensaje;
+      if (data.rentabilidad_mensaje !== undefined) variante.rentabilidad_mensaje = (data.rentabilidad_mensaje || null) as any;
       
       await this.variantesRepo.save(variante);
     }
